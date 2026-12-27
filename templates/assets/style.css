@@ -35,6 +35,7 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:84px}
+html,body{overscroll-behavior-y:none}
 body{margin:0;background:var(--bg);color:var(--text);
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Segoe UI",sans-serif;
   font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
@@ -966,8 +967,13 @@ html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-c
 }
 
 /* menu selected pill: icon+text centered, icon follows text color (no invert) */
-.nav-link,.nav-sub a,.drawer-row>a,.drawer-sub a{justify-content:center;text-align:center;line-height:1}
-.nav-sub a,.drawer-sub a{justify-content:flex-start;text-align:left}
+.nav-link{justify-content:center;text-align:center;line-height:1}
+.nav-sub a,.drawer-sub a{justify-content:flex-start;text-align:left;line-height:1}
+/* mobile drawer: compact left-aligned list, toggle sits by the label */
+.drawer-row>a{justify-content:flex-start;text-align:left;line-height:1.2;font-size:14.5px;padding:10px 12px}
+.drawer-toggle{width:30px;height:30px;border:0;background:transparent}
+.drawer-item:has(>.drawer-row>a.active)>.drawer-row .drawer-toggle,
+.drawer-item:has(.drawer-sub a.active)>.drawer-row .drawer-toggle{background:var(--text);color:var(--bg);border-radius:var(--radius)}
 .menu-ico,.menu-ico-custom{display:inline-flex;align-items:center;justify-content:center;line-height:0}
 .menu-ico svg,.menu-ico-custom svg{display:block}
 .nav-link.active .menu-ico-custom svg,.nav-item.open>.nav-link .menu-ico-custom svg,
@@ -977,3 +983,14 @@ html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-c
 [data-theme="light"] .nav-item.open>.nav-link .menu-ico-custom svg{filter:none}
 /* search widget above topbar/menu */
 halo-search-widget,.halo-search-widget,[class*="search-widget"]{position:relative;z-index:200!important}
+
+/* ---------- topbar audit fixes 1.2.6 ---------- */
+/* search plugin host is <search-modal>, not halo-search-widget */
+search-modal{position:relative;z-index:200}
+/* opening a dropdown must not look like the current page */
+.nav-item.open>.nav-link:not(.active),.nav-item:focus-within>.nav-link:not(.active){
+  background:var(--surface3);color:var(--text);box-shadow:none}
+/* drawer toggle: no separate white box beside the active row */
+.drawer-item:has(>.drawer-row>a.active)>.drawer-row .drawer-toggle,
+.drawer-item:has(.drawer-sub a.active)>.drawer-row .drawer-toggle{
+  background:transparent;color:var(--text);border-radius:var(--radius)}

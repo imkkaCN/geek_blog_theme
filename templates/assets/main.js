@@ -86,8 +86,16 @@
     /* active nav state */
     var path = location.pathname.replace(/\/$/, "") || "/";
     document.querySelectorAll("[data-nav-href]").forEach(function (a) {
-      var href = (a.getAttribute("data-nav-href") || "").replace(/\/$/, "") || "/";
-      if (href === path || (href !== "/" && href !== "#" && path.indexOf(href + "/") === 0)) {
+      var href = (a.getAttribute("data-nav-href") || "").trim();
+      /* parent menus use href="#": never active by themselves, only via a child */
+      if (!href || href.charAt(0) === "#") return;
+      try {
+        var u = new URL(href, location.origin);
+        if (u.origin !== location.origin) return;
+        href = u.pathname;
+      } catch (e) { /* keep raw */ }
+      href = ("/" + href.replace(/^\/+/, "")).replace(/\/$/, "") || "/";
+      if (href === path || (href !== "/" && path.indexOf(href + "/") === 0)) {
         a.classList.add("active");
         var item = a.closest(".nav-item");
         if (item) item.querySelector(".nav-link").classList.add("active");

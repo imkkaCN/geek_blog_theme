@@ -43,7 +43,7 @@
     </th:block>
     <!-- Halo 认证页逻辑脚本：密码加密、表单提交、社交登录等，必须保留 -->
     <th:block th:replace="~{gateway_fragments/common::basicScriptResources}"></th:block>
-    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.4.6')}" />
+    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.4.9')}" />
   </head>
   <body>
     <div class="gateway-wrap">
@@ -83,6 +83,13 @@
               <span th:text="${not #strings.isEmpty(theme.config.header?.sso_label) ? theme.config.header.sso_label : '使用 SSO 登录'}"></span>
             </a>
           </div>
+          <script>
+            // 注册页不显示 SSO 大按钮：紧跟按钮后立即隐藏，避免闪现
+            if (/(^|\/)signup\/?$/.test(location.pathname)) {
+              var ssoEl = document.querySelector("[data-static-sso]");
+              if (ssoEl) ssoEl.style.display = "none";
+            }
+          </script>
           <th:block th:replace="${body}"></th:block>
         </div>
       </main>
@@ -91,7 +98,7 @@
         <span th:if="${theme.config.footer?.powered != false}"> · Powered by <a href="https://www.halo.run" target="_blank" rel="noopener noreferrer">Halo</a></span>
       </div>
     </div>
-    <script th:src="@{/assets/main.js(ver='1.3.0')}"></script>
+    <script th:src="@{/assets/main.js(ver='1.3.2')}"></script>
     <script>
       // 可选：社交登录回调绑定正式域名时（主题设置「登录页正式地址」），
       // 从其他域名发起会失败，故非正式域名点击社交登录时先跳正式地址再发起。
@@ -115,6 +122,17 @@
           var pill = wrapper.querySelector(".pill-items");
           var divider = wrapper.querySelector(".divider-wrapper");
           var ssoUrl = document.documentElement.getAttribute("data-sso-url");
+          var isSignup = /(^|\/)signup\/?$/.test(location.pathname);
+          var localLabel = isSignup ? "使用本地账号注册" : "使用本地账号登录";
+          if (isSignup) {
+            // 注册页不显示 SSO 大按钮，只留本地注册表单（折叠文案同步改注册）
+            var staticSso = card.querySelector("[data-static-sso]");
+            if (staticSso) staticSso.style.display = "none";
+            if (pill) pill.style.display = "none";
+            if (divider) divider.style.display = "none";
+            // 本地注册表单默认展开直接显示字段，不折叠
+            return;
+          }
           // Static primary button already rendered server-side: just hide the
           // injected social list and fold the local form below.
           if (card.querySelector("[data-static-sso]")) {
@@ -128,7 +146,7 @@
                 var det = document.createElement("details");
                 det.className = "gateway-local";
                 var sum = document.createElement("summary");
-                sum.textContent = "使用本地账号登录";
+                sum.textContent = localLabel;
                 det.appendChild(sum);
                 lf.parentNode.insertBefore(det, lf);
                 det.appendChild(lf);
@@ -174,7 +192,7 @@
               var details = document.createElement("details");
               details.className = "gateway-local";
               var summary = document.createElement("summary");
-              summary.textContent = "使用本地账号登录";
+              summary.textContent = localLabel;
               details.appendChild(summary);
               localForm.parentNode.insertBefore(details, localForm);
               details.appendChild(localForm);
@@ -197,8 +215,13 @@
         document.addEventListener("click", function (e) {
           var a = e.target.closest && e.target.closest(".gateway-sso-btn");
           if (a) {
+            // Go straight to the SSO entry on the canonical origin.
+            // Redirecting to the canonical login page instead makes the
+            // tap look dead in in-app browsers (page reloads / blocked).
             e.preventDefault();
-            location.href = canonical;
+            var target = a.getAttribute("href") || "/oauth2/authorization/sso";
+            try { target = new URL(target, canonical).href; } catch (err) {}
+            location.href = target;
           }
         }, true);
       })();

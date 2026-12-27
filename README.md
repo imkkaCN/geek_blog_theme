@@ -6,7 +6,7 @@
 
 ![Halo >= 2.26.0](https://img.shields.io/badge/Halo-%3E%3D2.26.0-171717?style=flat-square)
 ![License MIT](https://img.shields.io/badge/License-MIT-52525b?style=flat-square)
-![Version 1.2.0](https://img.shields.io/badge/Version-1.2.0-171717?style=flat-square)
+![Version 1.2.7](https://img.shields.io/badge/Version-1.2.7-171717?style=flat-square)
 
 [🌐 预览站点](https://blog.imkka.cn) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/imkkaCN/geek_blog_theme/issues)
 
@@ -16,7 +16,7 @@
 
 - 🎨 **黑白灰视觉** — 主色只用黑白灰，其他颜色仅作小点缀；紧凑等高卡片，菜单式圆角按钮
 - 🌗 **深浅双模式** — 跟随系统 / 深色 / 浅色，可关闭切换强制配色；Logo、favicon 深浅双版本
-- 🔐 **登录页接管** — 主题渲染登录页，登录方式可配置：本地表单 / SSO 优先（本地折叠兜底）/ 仅 SSO
+- 🔐 **登录页接管** — 主题渲染登录页，登录方式可配置：本地表单 / SSO 优先（本地折叠兜底）/ 仅 SSO；注册页表单默认展开，字段与逻辑对齐 Halo 原生
 - 👤 **关于我页面** — 资料卡、技术栈、项目卡片、GitHub 贡献日历，区块可开关、内容全在主题设置里填
 - 📝 **沉浸式阅读** — 文章目录滚动高亮、手机悬浮目录、阅读进度、代码复制、标题锚点
 - 🧭 **导航与抽屉** — 顶栏毛玻璃、菜单图标与子菜单、移动端抽屉、用户菜单
