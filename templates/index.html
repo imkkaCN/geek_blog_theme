@@ -19,8 +19,8 @@
           <p class="hero-subtitle" th:text="${not #strings.isEmpty(theme.config.home?.hero_subtitle) ? theme.config.home.hero_subtitle : site.subtitle}"></p>
           <p class="hero-hitokoto" data-hitokoto
              th:if="${theme.config.home?.hitokoto_enable != false}"
-             th:attr="data-api=${theme.config.home?.hitokoto_api ?: 'https://v1.hitokoto.cn/?encode=text'},data-fallback=${theme.config.home?.hitokoto_fallback ?: '把家里的服务器，折腾成自己的工作台。'}"
-             th:text="${'「' + (theme.config.home?.hitokoto_fallback ?: '把家里的服务器，折腾成自己的工作台。') + '」'}"></p>
+             th:attr="data-api=${theme.config.home?.hitokoto_api ?: ''},data-fallback=${theme.config.home?.hitokoto_fallback ?: '记录每一次折腾。'}"
+             th:text="${'「' + (theme.config.home?.hitokoto_fallback ?: '记录每一次折腾。') + '」'}"></p>
           <th:block th:with="socialItems=${theme.config.social?.items ?: theme.config.footer?.socials}">
           <div class="hero-socials"
                th:if="${theme.config.social?.show_hero != false and socialItems != null and not #lists.isEmpty(socialItems)}">

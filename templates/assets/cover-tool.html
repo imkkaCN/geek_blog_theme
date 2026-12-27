@@ -158,7 +158,7 @@ if(q.get('bg1'))$('bg1').value=q.get('bg1');
 if(q.get('bg2'))$('bg2').value=q.get('bg2');
 if(q.get('tileOp')){$('tileOp').value=q.get('tileOp');$('tileOpVal').textContent=q.get('tileOp')+'%'}
 if(q.get('shape')){const b=$('shapeSeg').querySelector('[data-v="'+q.get('shape')+'"]');if(b)b.click()}
-loadIcon(q.get('icon')||'/themes/geek-blog/assets/logo/logo-dark.png');draw();
+loadIcon(q.get('icon')||'/themes/geek-blog/assets/logo/logo-light.png');draw();
 if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Noto Sans SC"').then(draw);
 function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
 $('dl').onclick=async()=>{if(!validText())return;const a=document.createElement('a');

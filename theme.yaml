@@ -14,7 +14,7 @@ spec:
   issues: https://github.com/imkkaCN/geek_blog_theme/issues
   settingName: geek-blog-setting
   configMapName: geek-blog-config
-  version: 1.1.7
+  version: 1.2.0
   requires: ">=2.26.0"
   license:
     - name: "MIT"
@@ -24,3 +24,6 @@ spec:
       - name: "朋友圈"
         description: "RSS 朋友圈页面"
         file: "friends.html"
+      - name: "关于我"
+        description: "资料卡、技术栈、项目与 GitHub 贡献日历页面"
+        file: "page_about.html"

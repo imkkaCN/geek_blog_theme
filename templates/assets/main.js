@@ -338,6 +338,47 @@
     });
 
 
+    /* about page: GitHub contribution calendar (only when username configured) */
+    document.querySelectorAll("[data-github-calendar]").forEach(function (box) {
+      var user = (box.getAttribute("data-github-user") || "").trim();
+      if (!user || !window.fetch) return;
+      var status = box.querySelector("[data-github-status]");
+      var scroll = box.querySelector("[data-github-scroll]");
+      var grid = box.querySelector("[data-github-grid]");
+      var foot = box.querySelector("[data-github-foot]");
+      var totalEl = box.querySelector("[data-github-total]");
+      var section = box.closest(".about-github-sec");
+      function fail() { if (section) section.hidden = true; }
+      var ctrl = ("AbortController" in window) ? new AbortController() : null;
+      var timer = ctrl ? setTimeout(function () { ctrl.abort(); }, 8000) : null;
+      fetch("https://github-contributions-api.jogruber.de/v4/" +
+            encodeURIComponent(user) + "?y=last",
+            ctrl ? { signal: ctrl.signal, credentials: "omit" } : { credentials: "omit" })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (data) {
+          if (timer) clearTimeout(timer);
+          var days = (data && data.contributions) || [];
+          if (!days.length) { fail(); return; }
+          var first = new Date(days[0].date + "T00:00:00");
+          var pad = isNaN(first) ? 0 : first.getDay();
+          var html = "";
+          for (var i = 0; i < pad; i++) html += '<i style="visibility:hidden"></i>';
+          days.forEach(function (d) {
+            var lv = Math.max(0, Math.min(4, d.level || 0));
+            html += '<i class="lv' + lv + '" title="' + d.date + " · " +
+                    (d.count || 0) + ' 次贡献"></i>';
+          });
+          grid.innerHTML = html;
+          var total = data.total && data.total.lastYear;
+          if (totalEl) totalEl.textContent = (typeof total === "number")
+            ? "近一年 " + total + " 次贡献" : "";
+          if (status) status.hidden = true;
+          if (scroll) { scroll.hidden = false; scroll.scrollLeft = scroll.scrollWidth; }
+          if (foot) foot.hidden = false;
+        })
+        .catch(function () { if (timer) clearTimeout(timer); fail(); });
+    });
+
     /* footer menu: more expand */
     document.querySelectorAll("[data-foot-more]").forEach(function (btn) {
       btn.addEventListener("click", function () {

@@ -43,7 +43,7 @@
     </th:block>
     <!-- Halo 认证页逻辑脚本：密码加密、表单提交、社交登录等，必须保留 -->
     <th:block th:replace="~{gateway_fragments/common::basicScriptResources}"></th:block>
-    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.3.2')}" />
+    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.4.0')}" />
   </head>
   <body>
     <div class="gateway-wrap">
@@ -74,6 +74,15 @@
             <h1 th:text="${site.title}"></h1>
             <p th:if="${not #strings.isEmpty(site.subtitle)}" th:text="${site.subtitle}"></p>
           </div>
+          <!-- SSO 主按钮服务端静态渲染（配置了跳转地址时）：完整 href，
+               不依赖前端 JS 拼接，内嵌浏览器里也能直接点 -->
+          <div class="gateway-sso-primary" data-static-sso
+               th:if="${(theme.config.header?.login_mode == 'sso_first' or theme.config.header?.login_mode == 'sso_only') and not #strings.isEmpty(theme.config.header?.sso_url)}">
+            <a class="gateway-sso-btn" th:href="${theme.config.header.sso_url}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+              <span th:text="${not #strings.isEmpty(theme.config.header?.sso_label) ? theme.config.header.sso_label : '使用 SSO 登录'}"></span>
+            </a>
+          </div>
           <th:block th:replace="${body}"></th:block>
         </div>
       </main>
@@ -82,7 +91,7 @@
         <span th:if="${theme.config.footer?.powered != false}"> · Powered by <a href="https://www.halo.run" target="_blank" rel="noopener noreferrer">Halo</a></span>
       </div>
     </div>
-    <script th:src="@{/assets/main.js(ver='1.2.2')}"></script>
+    <script th:src="@{/assets/main.js(ver='1.3.0')}"></script>
     <script>
       // 可选：社交登录回调绑定正式域名时（主题设置「登录页正式地址」），
       // 从其他域名发起会失败，故非正式域名点击社交登录时先跳正式地址再发起。
@@ -106,6 +115,28 @@
           var pill = wrapper.querySelector(".pill-items");
           var divider = wrapper.querySelector(".divider-wrapper");
           var ssoUrl = document.documentElement.getAttribute("data-sso-url");
+          // Static primary button already rendered server-side: just hide the
+          // injected social list and fold the local form below.
+          if (card.querySelector("[data-static-sso]")) {
+            if (pill) pill.style.display = "none";
+            if (divider) divider.style.display = "none";
+            var lf = wrapper.querySelector("form.halo-form");
+            if (lf) {
+              if (mode === "sso_only") {
+                lf.style.display = "none";
+              } else {
+                var det = document.createElement("details");
+                det.className = "gateway-local";
+                var sum = document.createElement("summary");
+                sum.textContent = "使用本地账号登录";
+                det.appendChild(sum);
+                lf.parentNode.insertBefore(det, lf);
+                det.appendChild(lf);
+                if (wrapper.querySelector(".alert,.form-alert,[class*=alert]")) det.open = true;
+              }
+            }
+            return;
+          }
           var label = document.documentElement.getAttribute("data-sso-label") || "使用 SSO 登录";
           var primary = document.createElement("div");
           primary.className = "gateway-sso-primary";

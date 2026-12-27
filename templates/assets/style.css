@@ -873,3 +873,94 @@ footer.site-footer>div.foot-friends{display:flex!important;max-width:1220px;marg
   display:inline-flex;align-items:center;gap:4px;color:var(--muted)}
 .foot-friends-apply svg{width:13px;height:13px;flex:none}
 .foot-friends-apply:hover{color:var(--text)}
+
+/* ---------- about page ---------- */
+.about-page{max-width:840px;margin:0 auto}
+.about-profile{display:flex;gap:20px;align-items:flex-start;border:1px solid var(--border);
+  background:var(--surface);border-radius:var(--radius-xl);padding:24px;box-shadow:var(--shadow-sm)}
+.about-avatar{flex:none;width:84px;height:84px;border:1px solid var(--border);border-radius:20px;
+  background:var(--surface2);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.about-avatar img{width:100%;height:100%;object-fit:contain;padding:10px}
+.about-avatar .logo-dark{display:none}
+[data-theme="dark"] .about-avatar .logo-dark{display:block}
+[data-theme="dark"] .about-avatar .logo-light{display:none}
+@media (prefers-color-scheme:dark){
+  [data-theme="system"] .about-avatar .logo-dark{display:block}
+  [data-theme="system"] .about-avatar .logo-light{display:none}
+}
+.about-profile-main{min-width:0;flex:1}
+.about-profile-main h1{margin:2px 0 4px;font-size:26px;line-height:1.3;overflow-wrap:anywhere}
+.about-role{margin:0;color:var(--muted);font-size:14.5px}
+.about-bio{margin:10px 0 0;color:var(--muted);font-size:14.5px;line-height:1.75;white-space:pre-line}
+.about-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.about-socials a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2);
+  color:var(--muted);font-size:13px;font-weight:600;transition:border-color .15s,color .15s,transform .15s var(--spring)}
+.about-socials a:hover{border-color:var(--border2);color:var(--text)}
+.about-socials a:active{transform:scale(.96)}
+.about-sec{margin-top:26px}
+.about-content{margin-top:22px}
+.about-stack{display:flex;flex-wrap:wrap;gap:8px}
+.about-chip{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px;
+  border:1px solid var(--border);border-radius:var(--radius);background:var(--surface);font-size:13.5px}
+.about-chip small{color:var(--faint);font-size:12px}
+.about-projects{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.about-project{display:flex;align-items:center;gap:12px;min-width:0;padding:14px;
+  border:1px solid var(--border);border-radius:var(--radius-xl);background:var(--surface);
+  box-shadow:var(--shadow-sm);transition:border-color .2s,transform .3s var(--ease),box-shadow .3s var(--ease)}
+a.about-project:hover{border-color:var(--border2);transform:translateY(-2px);box-shadow:var(--shadow)}
+.about-project-ico{flex:none;width:42px;height:42px;border:1px solid var(--border);border-radius:12px;
+  background:var(--surface3);display:flex;align-items:center;justify-content:center;
+  font-size:17px;font-weight:750;color:var(--text);overflow:hidden}
+.about-project-ico img{width:100%;height:100%;object-fit:cover;display:block}
+.about-project-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.about-project-main b{font-size:15px;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.about-project-main small{color:var(--muted);font-size:13px;line-height:1.5;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.about-project>svg{flex:none;width:15px;height:15px;color:var(--faint)}
+.about-github-link{margin-left:auto;color:var(--muted);font-size:13px;font-weight:600}
+.about-github-link:hover{color:var(--text)}
+.about-github{border:1px solid var(--border);background:var(--surface);
+  border-radius:var(--radius-xl);padding:16px;box-shadow:var(--shadow-sm)}
+.about-github-status{margin:0;color:var(--muted);font-size:13.5px}
+.about-github-scroll{overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
+.about-github-grid{display:grid;grid-template-rows:repeat(7,10px);grid-auto-flow:column;
+  grid-auto-columns:10px;gap:3px;width:max-content}
+.about-github-grid i{width:10px;height:10px;border-radius:2px;background:var(--surface3)}
+.about-github-grid i.lv1,.about-github-legend i.lv1{background:#c9c9cf}
+.about-github-grid i.lv2,.about-github-legend i.lv2{background:#9a9aa3}
+.about-github-grid i.lv3,.about-github-legend i.lv3{background:#5c5c64}
+.about-github-grid i.lv4,.about-github-legend i.lv4{background:var(--text)}
+[data-theme="dark"] .about-github-grid i.lv1,[data-theme="dark"] .about-github-legend i.lv1{background:#3f3f46}
+[data-theme="dark"] .about-github-grid i.lv2,[data-theme="dark"] .about-github-legend i.lv2{background:#63636b}
+[data-theme="dark"] .about-github-grid i.lv3,[data-theme="dark"] .about-github-legend i.lv3{background:#a1a1aa}
+@media (prefers-color-scheme:dark){
+  [data-theme="system"] .about-github-grid i.lv1,[data-theme="system"] .about-github-legend i.lv1{background:#3f3f46}
+  [data-theme="system"] .about-github-grid i.lv2,[data-theme="system"] .about-github-legend i.lv2{background:#63636b}
+  [data-theme="system"] .about-github-grid i.lv3,[data-theme="system"] .about-github-legend i.lv3{background:#a1a1aa}
+}
+.about-github-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;
+  margin-top:10px;color:var(--muted);font-size:12.5px}
+.about-github-legend{display:inline-flex;align-items:center;gap:3px;color:var(--faint)}
+.about-github-legend i{width:10px;height:10px;border-radius:2px;background:var(--surface3)}
+@media(max-width:640px){
+  .about-profile{flex-direction:column;gap:14px;padding:20px}
+  .about-avatar{width:68px;height:68px;border-radius:16px}
+  .about-profile-main h1{font-size:23px}
+  .about-projects{grid-template-columns:1fr}
+}
+
+/* gateway: static SSO button + language select chevron */
+.gateway-sso-btn svg{width:20px;height:20px;flex:none}
+html[data-login-mode="sso_first"][data-sso-url]:not([data-sso-url=""]) .gateway-card .pill-items,
+html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-card .pill-items,
+html[data-login-mode="sso_first"][data-sso-url]:not([data-sso-url=""]) .gateway-card .divider-wrapper,
+html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-card .divider-wrapper{display:none}
+.language-switcher select{appearance:none;-webkit-appearance:none;color-scheme:dark;
+  padding:4px 26px 4px 8px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23a1a1aa' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 7px center;background-size:14px}
+[data-theme="light"] .language-switcher select{color-scheme:light}
+@media (prefers-color-scheme:light){
+  [data-theme="system"] .language-switcher select{color-scheme:light}
+}

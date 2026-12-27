@@ -132,8 +132,8 @@ spec:
         - $formkit: text
           name: hitokoto_api
           label: 一言来源接口
-          help: 返回纯文本或 JSON（含 hitokoto 字段）均可，留空只显示本地句
-          value: "https://v1.hitokoto.cn/?encode=text"
+          help: 返回纯文本或 JSON（含 hitokoto 字段）均可，如 https://v1.hitokoto.cn/?encode=text；默认留空，只显示本地句、不发第三方请求
+          value: ""
         - $formkit: text
           name: hitokoto_fallback
           label: 一言本地兜底句
@@ -339,6 +339,98 @@ spec:
           name: site_description
           label: 本站简介（友链资料，留空用站点副标题）
           value: ""
+    - group: about
+      label: 关于
+      formSchema:
+        - $el: p
+          attrs:
+            style: "margin:0 0 4px;font-size:13px;line-height:1.6;color:#71717a;"
+          children: "新建独立页面并将自定义模板选择为「关于我」即可使用。下面所有内容默认留空，留空的区块自动隐藏。"
+        - $formkit: switch
+          name: show_profile
+          label: 显示资料卡（头像 / 名称 / 简介）
+          value: true
+        - $formkit: text
+          name: avatar_url
+          label: 头像地址（留空用站点 Logo）
+          value: ""
+        - $formkit: text
+          name: display_name
+          label: 名称（留空用站名）
+          value: ""
+        - $formkit: text
+          name: role
+          label: 一句话身份（留空用站点副标题）
+          value: ""
+        - $formkit: textarea
+          name: bio
+          label: 简介（留空不显示）
+          value: ""
+        - $formkit: switch
+          name: show_social
+          label: 显示社交链接（复用「社交链接」列表）
+          value: true
+        - $formkit: switch
+          name: show_stack
+          label: 显示技术栈
+          value: true
+        - $formkit: repeater
+          name: stack
+          label: 技术栈列表
+          value: []
+          children:
+            - $formkit: text
+              name: name
+              label: 名称
+            - $formkit: text
+              name: note
+              label: 说明（可选）
+        - $formkit: switch
+          name: show_projects
+          label: 显示项目卡片
+          value: true
+        - $formkit: repeater
+          name: projects
+          label: 项目列表
+          value: []
+          children:
+            - $formkit: text
+              name: name
+              label: 项目名称
+            - $formkit: text
+              name: description
+              label: 项目描述
+            - $formkit: text
+              name: url
+              label: 项目链接
+            - $formkit: text
+              name: icon_url
+              label: 图标地址（可选，留空用首字）
+        - $formkit: switch
+          name: show_github
+          label: 显示 GitHub 贡献日历
+          value: true
+        - $formkit: text
+          name: github_username
+          label: GitHub 用户名（留空不显示、不请求）
+          help: 填写后访客浏览器会向第三方接口 github-contributions-api.jogruber.de 请求该账号的公开贡献数据，详见主题 README 隐私说明。
+          value: ""
+        - $formkit: switch
+          name: show_content
+          label: 显示页面正文
+          value: true
+        - $formkit: radio
+          name: content_position
+          label: 页面正文位置
+          value: after_profile
+          options:
+            - {label: 资料卡之后, value: after_profile}
+            - {label: 项目之后, value: after_projects}
+            - {label: 页面末尾, value: end}
+        - $formkit: switch
+          name: show_comments
+          label: 显示评论区（需评论插件）
+          value: true
     - group: features
       label: 功能
       formSchema:

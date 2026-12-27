@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${singlePage.spec.title + ' / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="about-page"
+         th:with="about=${theme.config.about},
+                  contentPos=${about?.content_position ?: 'after_profile'},
+                  hasContent=${singlePage.content != null and not #strings.isEmpty(singlePage.content.content)}">
+
+      <!-- 资料卡 -->
+      <section class="about-profile" th:if="${about?.show_profile != false}">
+        <div class="about-avatar">
+          <img th:if="${not #strings.isEmpty(about?.avatar_url)}"
+               th:src="${about.avatar_url}" th:alt="${site.title}" />
+          <th:block th:if="${#strings.isEmpty(about?.avatar_url)}">
+            <img class="logo-light" th:if="${not #strings.isEmpty(site.logo)}"
+                 th:src="${site.logo}" th:alt="${site.title}" />
+            <img class="logo-light" th:if="${#strings.isEmpty(site.logo)}"
+                 th:src="@{/assets/logo/logo-light.png}" th:alt="${site.title}" />
+            <img class="logo-dark" th:if="${not #strings.isEmpty(site.darkLogo) and site.darkLogo != site.logo}"
+                 th:src="${site.darkLogo}" th:alt="${site.title}" />
+            <img class="logo-dark" th:if="${#strings.isEmpty(site.darkLogo) or site.darkLogo == site.logo}"
+                 th:src="@{/assets/logo/logo-dark.png}" th:alt="${site.title}" />
+          </th:block>
+        </div>
+        <div class="about-profile-main">
+          <h1 th:text="${not #strings.isEmpty(about?.display_name) ? about.display_name : site.title}"></h1>
+          <p class="about-role"
+             th:if="${not #strings.isEmpty(about?.role) or not #strings.isEmpty(site.subtitle)}"
+             th:text="${not #strings.isEmpty(about?.role) ? about.role : site.subtitle}"></p>
+          <p class="about-bio" th:if="${not #strings.isEmpty(about?.bio)}"
+             th:text="${about.bio}"></p>
+          <th:block th:with="socialItems=${theme.config.social?.items ?: theme.config.footer?.socials}">
+            <div class="about-socials"
+                 th:if="${about?.show_social != false and socialItems != null and not #lists.isEmpty(socialItems)}">
+              <a th:each="s : ${socialItems}" th:href="${s.url}" target="_blank"
+                 rel="noopener noreferrer" th:title="${s.name}" th:aria-label="${s.name}">
+                <span th:replace="~{modules/social-icon :: icon(${s})}"></span>
+                <span th:text="${s.name}"></span>
+              </a>
+            </div>
+          </th:block>
+        </div>
+      </section>
+
+      <!-- 页面正文：资料卡之后 -->
+      <div class="prose about-content"
+           th:if="${about?.show_content != false and hasContent and contentPos == 'after_profile'}"
+           th:utext="${singlePage.content.content}"></div>
+
+      <!-- 技术栈 -->
+      <section class="about-sec"
+               th:if="${about?.show_stack != false and about?.stack != null and not #lists.isEmpty(about.stack)}">
+        <div class="sec-head"><h2>技术栈</h2></div>
+        <div class="about-stack">
+          <span class="about-chip" th:each="item : ${about.stack}"
+                th:if="${not #strings.isEmpty(item.name)}">
+            <b th:text="${item.name}"></b>
+            <small th:if="${not #strings.isEmpty(item.note)}" th:text="${item.note}"></small>
+          </span>
+        </div>
+      </section>
+
+      <!-- 项目 -->
+      <section class="about-sec"
+               th:if="${about?.show_projects != false and about?.projects != null and not #lists.isEmpty(about.projects)}">
+        <div class="sec-head"><h2>项目</h2></div>
+        <div class="about-projects">
+          <a class="about-project" th:each="p : ${about.projects}"
+             th:if="${not #strings.isEmpty(p.name)}"
+             th:href="${not #strings.isEmpty(p.url) ? p.url : null}"
+             th:target="${not #strings.isEmpty(p.url) ? '_blank' : null}"
+             rel="noopener noreferrer">
+            <span class="about-project-ico">
+              <img th:if="${not #strings.isEmpty(p.icon_url)}" th:src="${p.icon_url}"
+                   alt="" loading="lazy" />
+              <span th:if="${#strings.isEmpty(p.icon_url)}"
+                    th:text="${#strings.substring(p.name, 0, 1)}"></span>
+            </span>
+            <span class="about-project-main">
+              <b th:text="${p.name}"></b>
+              <small th:if="${not #strings.isEmpty(p.description)}"
+                     th:text="${p.description}"></small>
+            </span>
+            <svg th:if="${not #strings.isEmpty(p.url)}" viewBox="0 0 24 24" fill="none"
+                 stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                 stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7 M8 7h9v9"/></svg>
+          </a>
+        </div>
+      </section>
+
+      <!-- 页面正文：项目之后 -->
+      <div class="prose about-content"
+           th:if="${about?.show_content != false and hasContent and contentPos == 'after_projects'}"
+           th:utext="${singlePage.content.content}"></div>
+
+      <!-- GitHub 贡献日历：填了用户名才渲染并请求 -->
+      <section class="about-sec about-github-sec"
+               th:if="${about?.show_github != false and not #strings.isEmpty(about?.github_username)}">
+        <div class="sec-head">
+          <h2>GitHub 贡献</h2>
+          <a class="about-github-link" target="_blank" rel="noopener noreferrer"
+             th:href="${'https://github.com/' + about.github_username}"
+             th:text="${'@' + about.github_username}"></a>
+        </div>
+        <div class="about-github" data-github-calendar
+             th:attr="data-github-user=${about.github_username}">
+          <p class="about-github-status" data-github-status>加载中…</p>
+          <div class="about-github-scroll" data-github-scroll hidden>
+            <div class="about-github-grid" data-github-grid role="img"
+                 th:aria-label="${about.github_username + ' 近一年 GitHub 贡献日历'}"></div>
+          </div>
+          <div class="about-github-foot" data-github-foot hidden>
+            <span data-github-total></span>
+            <span class="about-github-legend">少
+              <i class="lv0"></i><i class="lv1"></i><i class="lv2"></i><i class="lv3"></i><i class="lv4"></i>
+            多</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- 页面正文：末尾 -->
+      <div class="prose about-content"
+           th:if="${about?.show_content != false and hasContent and contentPos == 'end'}"
+           th:utext="${singlePage.content.content}"></div>
+
+      <section class="comments" th:if="${about?.show_comments != false and haloCommentEnabled}">
+        <h2>评论</h2>
+        <halo:comment group="content.halo.run" kind="SinglePage"
+                      th:attr="name=${singlePage.metadata.name}" />
+      </section>
+    </div>
+  </th:block>
+</html>
