@@ -964,3 +964,16 @@ html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-c
 @media (prefers-color-scheme:light){
   [data-theme="system"] .language-switcher select{color-scheme:light}
 }
+
+/* menu selected pill: icon+text centered, icon follows text color (no invert) */
+.nav-link,.nav-sub a,.drawer-row>a,.drawer-sub a{justify-content:center;text-align:center;line-height:1}
+.nav-sub a,.drawer-sub a{justify-content:flex-start;text-align:left}
+.menu-ico,.menu-ico-custom{display:inline-flex;align-items:center;justify-content:center;line-height:0}
+.menu-ico svg,.menu-ico-custom svg{display:block}
+.nav-link.active .menu-ico-custom svg,.nav-item.open>.nav-link .menu-ico-custom svg,
+.drawer-row>a.active .menu-ico-custom svg,.nav-sub a.active .menu-ico-custom svg,
+.drawer-sub a.active .menu-ico-custom svg{filter:none;opacity:1;color:inherit}
+[data-theme="light"] .nav-link.active .menu-ico-custom svg,
+[data-theme="light"] .nav-item.open>.nav-link .menu-ico-custom svg{filter:none}
+/* search widget above topbar/menu */
+halo-search-widget,.halo-search-widget,[class*="search-widget"]{position:relative;z-index:200!important}
