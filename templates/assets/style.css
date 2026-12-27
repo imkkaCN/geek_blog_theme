@@ -893,7 +893,7 @@ footer.site-footer>div.foot-friends{display:flex!important;max-width:1220px;marg
 .about-role{margin:0;color:var(--muted);font-size:14.5px}
 .about-bio{margin:10px 0 0;color:var(--muted);font-size:14.5px;line-height:1.75;white-space:pre-line}
 .about-socials{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.about-socials a{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px;
+.about-socials a{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;padding:0;
   border:1px solid var(--border);border-radius:var(--radius);background:var(--surface2);
   color:var(--muted);font-size:13px;font-weight:600;transition:border-color .15s,color .15s,transform .15s var(--spring)}
 .about-socials a:hover{border-color:var(--border2);color:var(--text)}
@@ -958,7 +958,7 @@ html[data-login-mode="sso_first"][data-sso-url]:not([data-sso-url=""]) .gateway-
 html[data-login-mode="sso_only"][data-sso-url]:not([data-sso-url=""]) .gateway-card .divider-wrapper{display:none}
 .language-switcher select{appearance:none!important;-webkit-appearance:none!important;color-scheme:dark;
   padding:4px 26px 4px 8px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fafafa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23fafafa' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important;
   background-repeat:no-repeat!important;background-position:right 7px center!important;background-size:16px!important}
 [data-theme="light"] .language-switcher select{color-scheme:light;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%233f3f46' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")!important}
 @media (prefers-color-scheme:light){

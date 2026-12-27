@@ -39,7 +39,6 @@
               <a th:each="s : ${socialItems}" th:href="${s.url}" target="_blank"
                  rel="noopener noreferrer" th:title="${s.name}" th:aria-label="${s.name}">
                 <span th:replace="~{modules/social-icon :: icon(${s})}"></span>
-                <span th:text="${s.name}"></span>
               </a>
             </div>
           </th:block>
