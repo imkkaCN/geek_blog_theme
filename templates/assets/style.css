@@ -793,7 +793,7 @@ footer.site-footer{border-top:1px solid var(--border);background:var(--surface);
 .avatar-btn img[hidden],.avatar-fallback[hidden],.user-head img[hidden]{display:none!important}
 
 /* footer menu (selected Halo menu, children expanded) */
-.foot-menu{display:grid;grid-template-columns:1fr 1fr;gap:14px 34px;align-items:start}
+.foot-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:18px 28px;align-items:start;width:100%}
 @media (max-width:640px){.foot-menu{grid-template-columns:1fr 1fr;gap:12px 18px}.foot-in{grid-template-columns:1fr}}
 .foot-menu-head{display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--text);margin-bottom:7px}
 .foot-menu-top{display:inline-flex;align-items:center;gap:7px;font-size:13px}
@@ -822,7 +822,7 @@ footer.site-footer>div.foot-friends{display:flex!important;max-width:1220px;marg
 .site-footer>div:not(.foot-in):not(.foot-bar):not(.foot-friends){display:none}
 
 /* footer friend links: vertical column right of footer menu */
-.foot-in:has(.foot-friends){grid-template-columns:minmax(0,1.05fr) minmax(0,1.75fr) minmax(0,.65fr)}
+.foot-in:has(.foot-friends){grid-template-columns:minmax(0,.95fr) minmax(0,2.3fr) minmax(0,.6fr)}
 .foot-friends{display:flex;flex-direction:column;gap:7px;align-items:flex-start;font-size:13px}
 .foot-friends a{line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
 .foot-friends a:hover{color:var(--text)}

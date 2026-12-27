@@ -41,7 +41,7 @@
         if (scheme === "dark" || scheme === "light") root.classList.add(scheme);
       })();
     </script>
-    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.4.0')}" />
+    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.4.1')}" />
     <th:block th:if="${head != null}">
       <th:block th:replace="${head}" />
     </th:block>
@@ -270,7 +270,7 @@
            th:text="${theme.config.footer.police_beian}"></a>
         <span class="foot-powered" th:if="${theme.config.footer?.powered != false}">
           Powered by <a href="https://www.halo.run" target="_blank" rel="noopener noreferrer">Halo</a>
-          · <span>GeekBlog</span>
+          · 主题 <a href="https://github.com/imkkaCN/geek_blog_theme" target="_blank" rel="noopener noreferrer">GeekBlog</a>
         </span>
       </div>
       <halo:footer />

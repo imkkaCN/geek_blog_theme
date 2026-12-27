@@ -307,7 +307,8 @@ spec:
           value: ""
         - $formkit: switch
           name: powered
-          label: 显示 Powered by Halo
+          label: 显示 Powered by Halo · 主题 GeekBlog
+          help: 默认开启。保留它是对 Halo 与主题作者的一份感谢，也方便访客找到同款主题；如需隐藏可关闭。
           value: true
         - $formkit: menuSelect
           name: footer_menu
