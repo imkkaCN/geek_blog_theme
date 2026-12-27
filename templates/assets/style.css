@@ -579,12 +579,21 @@ footer.site-footer{border-top:1px solid var(--border);background:var(--surface);
 .gateway-card .social-auth-provider-form button:active{transform:scale(.985)}
 .gateway-card .social-auth-provider-form img,.gateway-card .social-login img{width:22px;height:22px;flex:none;object-fit:contain;filter:grayscale(1)}
 .gateway-sso-primary{margin-bottom:18px}
-.gateway-sso-btn{display:flex;align-items:center;justify-content:center;height:50px;border-radius:var(--radius);
+.gateway-sso-btn{display:flex;align-items:center;justify-content:center;gap:9px;height:50px;border-radius:var(--radius);
   background:var(--text);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
 .gateway-sso-btn:hover{opacity:.88}
+.gateway-sso-btn img{width:22px;height:22px;flex:none;object-fit:contain;filter:grayscale(1)}
+[data-theme="light"] .gateway-sso-btn img{filter:grayscale(1) invert(1)}
+@media (prefers-color-scheme:light){
+  [data-theme="system"] .gateway-sso-btn img{filter:grayscale(1) invert(1)}
+}
 .gateway-sso-list li{flex:1 1 100%}
 .gateway-card .gateway-sso-list .social-auth-provider-form button{height:50px;background:var(--text);color:var(--bg);border-color:var(--text);font-size:15px}
 .gateway-card .gateway-sso-list .social-auth-provider-form button:hover{opacity:.88;background:var(--text)}
+[data-theme="light"] .gateway-card .gateway-sso-list .social-auth-provider-form img{filter:grayscale(1) invert(1)}
+@media (prefers-color-scheme:light){
+  [data-theme="system"] .gateway-card .gateway-sso-list .social-auth-provider-form img{filter:grayscale(1) invert(1)}
+}
 .gateway-local{border-top:1px solid var(--border);padding-top:14px}
 .gateway-local summary{cursor:pointer;text-align:center;color:var(--muted);font-size:13.5px;list-style:none;padding:4px 0}
 .gateway-local summary::-webkit-details-marker{display:none}

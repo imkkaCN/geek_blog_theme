@@ -3,7 +3,7 @@
   xmlns:th="https://www.thymeleaf.org"
   th:lang="${#locale.toLanguageTag}"
   th:fragment="layout (title, head, body)"
-  th:attr="data-default-scheme=${theme.config.style?.color_scheme ?: 'system'},data-login-canonical=${theme.config.header?.login_canonical_url ?: ''},data-sso-label=${theme.config.header?.sso_label ?: ''},data-login-mode=${theme.config.header?.login_mode ?: 'local'},data-sso-url=${theme.config.header?.sso_url ?: ''}"
+  th:attr="data-default-scheme=${theme.config.style?.color_scheme ?: 'system'},data-force-scheme=${theme.config.header?.show_theme_toggle == false ? (theme.config.style?.color_scheme ?: 'system') : ''},data-login-canonical=${theme.config.header?.login_canonical_url ?: ''},data-sso-label=${theme.config.header?.sso_label ?: ''},data-login-mode=${theme.config.header?.login_mode ?: 'local'},data-sso-url=${theme.config.header?.sso_url ?: ''}"
   data-theme="system"
   data-color-scheme="auto"
   class="color-scheme-auto"
@@ -21,11 +21,17 @@
     <script>
       (function () {
         var root = document.documentElement;
+        var forced = root.getAttribute("data-force-scheme");
         var saved = null;
-        try { saved = localStorage.getItem("geek-blog-color-scheme"); } catch (e) {}
-        var scheme = (saved === "dark" || saved === "light")
-          ? saved
-          : (root.getAttribute("data-default-scheme") || "system");
+        try {
+          if (forced) localStorage.removeItem("geek-blog-color-scheme");
+          else saved = localStorage.getItem("geek-blog-color-scheme");
+        } catch (e) {}
+        var scheme = forced
+          ? forced
+          : (saved === "dark" || saved === "light")
+            ? saved
+            : (root.getAttribute("data-default-scheme") || "system");
         root.setAttribute("data-theme", scheme);
         root.setAttribute("data-color-scheme", scheme === "system" ? "auto" : scheme);
         root.className = "color-scheme-" + (scheme === "system" ? "auto" : scheme)
@@ -37,7 +43,7 @@
     </th:block>
     <!-- Halo 认证页逻辑脚本：密码加密、表单提交、社交登录等，必须保留 -->
     <th:block th:replace="~{gateway_fragments/common::basicScriptResources}"></th:block>
-    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.3.1')}" />
+    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.3.2')}" />
   </head>
   <body>
     <div class="gateway-wrap">
@@ -51,7 +57,7 @@
             <span class="brand-name" th:text="${site.title}"></span>
           </a>
           <div class="top-actions" style="margin-left:auto">
-            <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅模式">
+            <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅模式" th:if="${theme.config.header?.show_theme_toggle != false}">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
             </button>
             <a class="btn" th:href="@{/}">返回网站</a>
@@ -110,6 +116,19 @@
             if (pill) pill.style.display = "none";
           } else if (pill) {
             pill.classList.add("gateway-sso-list");
+            // Turn the POST form button into a plain link to the OAuth2
+            // authorization endpoint: some in-app browsers swallow the
+            // POST + redirect chain and the tap appears to do nothing.
+            pill.querySelectorAll(".social-auth-provider-form").forEach(function (f) {
+              var m = (f.getAttribute("action") || "").match(/\/login\/social\/([^/?#]+)/);
+              var btn = f.querySelector("button");
+              if (!m || !btn) return;
+              var a = document.createElement("a");
+              a.className = "gateway-sso-btn";
+              a.href = "/oauth2/authorization/" + m[1];
+              while (btn.firstChild) a.appendChild(btn.firstChild);
+              f.parentNode.replaceChild(a, f);
+            });
             primary.appendChild(pill);
           } else {
             return; // no SSO entry configured: fall back to local form
@@ -140,6 +159,13 @@
         document.addEventListener("submit", function (e) {
           var f = e.target;
           if (f && f.classList && f.classList.contains("social-auth-provider-form")) {
+            e.preventDefault();
+            location.href = canonical;
+          }
+        }, true);
+        document.addEventListener("click", function (e) {
+          var a = e.target.closest && e.target.closest(".gateway-sso-btn");
+          if (a) {
             e.preventDefault();
             location.href = canonical;
           }
