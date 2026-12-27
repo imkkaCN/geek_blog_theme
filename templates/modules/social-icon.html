@@ -1,0 +1,39 @@
+<!-- 社交图标：自定义图标链接优先，其次预置图标，最后按名称/链接自动匹配 -->
+<span class="social-ico" th:fragment="icon(s)"
+      th:with="name=${#strings.toLowerCase(s.name ?: '')}, url=${#strings.toLowerCase(s.url ?: '')}, preset=${#strings.toLowerCase(s.icon ?: 'auto')}">
+  <img th:if="${not #strings.isEmpty(s.icon_url)}" th:src="${s.icon_url}" alt="" loading="lazy" />
+  <th:block th:if="${#strings.isEmpty(s.icon_url)}">
+  <svg th:if="${preset == 'x' or (preset == 'auto' and (name == 'x' or #strings.contains(url,'x.com') or #strings.contains(url,'twitter.com')))}"
+       viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 2H22l-6.8 7.8L23.3 22h-6.3l-4.9-6.4L6.5 22H3.4l7.3-8.3L2.7 2h6.4l4.4 5.9L18.9 2zm-1.1 18h1.7L7.1 3.9H5.3L17.8 20z"/></svg>
+  <svg th:if="${preset == 'github' or (preset == 'auto' and (#strings.contains(name,'github') or #strings.contains(url,'github.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>
+  <svg th:if="${preset == 'telegram' or (preset == 'auto' and (#strings.contains(name,'telegram') or #strings.contains(url,'t.me')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+  <svg th:if="${preset == 'mail' or (preset == 'auto' and (#strings.contains(name,'mail') or #strings.contains(name,'邮箱') or #strings.startsWith(url,'mailto:')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+  <svg th:if="${preset == 'rss' or (preset == 'auto' and (#strings.contains(name,'rss') or #strings.contains(url,'rss') or #strings.contains(url,'/feed')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><path d="M5 20h.01"/></svg>
+  <svg th:if="${preset == 'qq' or (preset == 'auto' and (#strings.contains(name,'qq') or #strings.contains(url,'qq.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+  <svg th:if="${preset == 'wechat' or (preset == 'auto' and (#strings.contains(name,'微信') or #strings.contains(name,'wechat') or #strings.contains(url,'weixin')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 9a2 2 0 0 1-2 2H6l-4 4V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2z"/><path d="M18 9h2a2 2 0 0 1 2 2v11l-4-4h-6a2 2 0 0 1-2-2v-1"/></svg>
+  <svg th:if="${preset == 'bilibili' or (preset == 'auto' and (#strings.contains(name,'b站') or #strings.contains(name,'bilibili') or #strings.contains(url,'bilibili.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 3 4 4 4-4"/><rect x="2" y="7" width="20" height="14" rx="2"/><path d="m10 12 5 3-5 3z"/></svg>
+  <svg th:if="${preset == 'youtube' or (preset == 'auto' and (#strings.contains(name,'youtube') or #strings.contains(url,'youtube.com') or #strings.contains(url,'youtu.be')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="4"/><path d="m10 9 5 3-5 3z"/></svg>
+  <svg th:if="${preset == 'weibo' or (preset == 'auto' and (#strings.contains(name,'微博') or #strings.contains(url,'weibo.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10" cy="14" r="6"/><circle cx="10" cy="14" r="2"/><path d="M14.5 4.5a6 6 0 0 1 5 5M17 2a9 9 0 0 1 5 5"/></svg>
+  <svg th:if="${preset == 'douyin' or (preset == 'auto' and (#strings.contains(name,'抖音') or #strings.contains(url,'douyin.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+  <svg th:if="${preset == 'xiaohongshu' or (preset == 'auto' and (#strings.contains(name,'小红书') or #strings.contains(url,'xiaohongshu.com') or #strings.contains(url,'xhslink.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+  <svg th:if="${preset == 'gongzhonghao' or (preset == 'auto' and #strings.contains(name,'公众号'))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 13h5"/></svg>
+  <svg th:if="${preset == 'zhihu' or (preset == 'auto' and (#strings.contains(name,'知乎') or #strings.contains(url,'zhihu.com')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+  <svg th:if="${preset == 'discord' or (preset == 'auto' and (#strings.contains(name,'discord') or #strings.contains(url,'discord.')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12h.01M16 12h.01"/><path d="M5.5 5.5C3.8 8 3 11 3.2 14c1.6 1.2 3.4 2 5.3 2.3l.8-1.3M18.5 5.5c1.7 2.5 2.5 5.5 2.3 8.5-1.6 1.2-3.4 2-5.3 2.3l-.8-1.3"/><path d="M8 5c2.7-.8 5.3-.8 8 0"/></svg>
+  <svg th:if="${preset == 'link' or (preset == 'auto' and not (name == 'x' or #strings.contains(url,'x.com') or #strings.contains(url,'twitter.com') or #strings.contains(name,'github') or #strings.contains(url,'github.com') or #strings.contains(name,'telegram') or #strings.contains(url,'t.me') or #strings.contains(name,'mail') or #strings.contains(name,'邮箱') or #strings.startsWith(url,'mailto:') or #strings.contains(name,'rss') or #strings.contains(url,'rss') or #strings.contains(url,'/feed') or #strings.contains(name,'qq') or #strings.contains(url,'qq.com') or #strings.contains(name,'微信') or #strings.contains(name,'wechat') or #strings.contains(url,'weixin') or #strings.contains(name,'b站') or #strings.contains(name,'bilibili') or #strings.contains(url,'bilibili.com') or #strings.contains(name,'youtube') or #strings.contains(url,'youtube.com') or #strings.contains(url,'youtu.be')))}"
+       viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
+  </th:block>
+</span>

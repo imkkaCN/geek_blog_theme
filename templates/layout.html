@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html
+  xmlns:th="https://www.thymeleaf.org"
+  xmlns:sec="https://www.thymeleaf.org/extras/spring-security"
+  th:lang="${#locale.toLanguageTag}"
+  th:fragment="html (head, content)"
+  th:attr="data-default-scheme=${theme.config.style?.color_scheme ?: 'system'},
+           data-force-scheme=${theme.config.header?.show_theme_toggle == false ? (theme.config.style?.color_scheme ?: 'system') : ''},
+           data-density=${theme.config.style?.density ?: 'compact'},
+           data-radius=${theme.config.style?.radius ?: 'md'}"
+  th:classappend="${theme.config.style?.bg_grid != false ? 'bg-grid' : ''} + ${theme.config.features?.card_animation != false ? ' anim' : ''}"
+  data-theme="system"
+  data-color-scheme="auto"
+  class="color-scheme-auto"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title th:if="${head == null}" th:text="${site.title}"></title>
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: light)" th:if="${not #strings.isEmpty(site.favicon)}" th:href="${site.favicon}" />
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: light)" th:if="${#strings.isEmpty(site.favicon)}" th:href="@{/assets/logo/favicon-light.png}" />
+    <link rel="icon" type="image/png" media="(prefers-color-scheme: dark)" th:href="@{/assets/logo/favicon-dark.png}" />
+    <link rel="apple-touch-icon" th:href="@{/assets/logo/logo-180.png}" />
+    <script>
+      (function () {
+        var root = document.documentElement;
+        var forced = root.getAttribute("data-force-scheme");
+        var saved = null;
+        try {
+          if (forced) localStorage.removeItem("geek-blog-color-scheme");
+          else saved = localStorage.getItem("geek-blog-color-scheme");
+        } catch (e) {}
+        var scheme = forced
+          ? forced
+          : (saved === "dark" || saved === "light")
+            ? saved
+            : (root.getAttribute("data-default-scheme") || "system");
+        root.setAttribute("data-theme", scheme);
+        root.setAttribute("data-color-scheme", scheme === "system" ? "auto" : scheme);
+        root.classList.add("color-scheme-" + (scheme === "system" ? "auto" : scheme));
+        if (scheme === "dark" || scheme === "light") root.classList.add(scheme);
+      })();
+    </script>
+    <link rel="stylesheet" th:href="@{/assets/style.css(ver='1.3.1')}" />
+    <th:block th:if="${head != null}">
+      <th:block th:replace="${head}" />
+    </th:block>
+  </head>
+  <body>
+    <div class="reading-progress" data-reading-progress
+         th:if="${theme.config.post?.reading_progress != false}"></div>
+    <header class="topbar" th:classappend="${theme.config.header?.sticky != false ? 'sticky' : ''}">
+      <div class="topbar-in">
+        <button class="icon-btn menu-btn" type="button" data-drawer-open aria-label="打开菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <a class="brand" th:href="@{/}" th:aria-label="${site.title}">
+          <img class="logo-light" th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
+          <img class="logo-light" th:if="${#strings.isEmpty(site.logo)}" th:src="@{/assets/logo/logo-light.png}" th:alt="${site.title}" />
+          <img class="logo-dark" th:if="${not #strings.isEmpty(site.darkLogo) and site.darkLogo != site.logo}" th:src="${site.darkLogo}" th:alt="${site.title}" />
+          <img class="logo-dark" th:if="${#strings.isEmpty(site.darkLogo) or site.darkLogo == site.logo}" th:src="@{/assets/logo/logo-dark.png}" th:alt="${site.title}" />
+          <span class="brand-name" th:if="${theme.config.header?.show_site_name != false}"
+                th:text="${site.title}"></span>
+        </a>
+        <nav class="mainnav" aria-label="主菜单" th:with="menu = ${menuFinder.getPrimary()}">
+          <div class="nav-item" th:each="item : ${menu.menuItems}"
+               th:classappend="${not #lists.isEmpty(item.children) ? 'has-sub' : ''}">
+            <a class="nav-link" th:href="@{${#strings.startsWith(item.status.href, 'http') or #strings.startsWith(item.status.href, '/') or #strings.startsWith(item.status.href, '#') ? item.status.href : '/' + item.status.href}}"
+               th:target="${item.spec.target?.value}"
+               th:attr="data-nav-href=${item.status.href},aria-haspopup=${not #lists.isEmpty(item.children) ? 'true' : null}">
+              <span th:if="${theme.config.header?.menu_icons != false}"
+                    th:replace="~{modules/menu-icon :: icon(${item})}"></span>
+              <span th:text="${item.status.displayName}"></span>
+              <svg class="chev" th:if="${not #lists.isEmpty(item.children)}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </a>
+            <div class="nav-sub" th:if="${not #lists.isEmpty(item.children)}">
+              <a th:each="child : ${item.children}" th:href="@{${#strings.startsWith(child.status.href, 'http') or #strings.startsWith(child.status.href, '/') or #strings.startsWith(child.status.href, '#') ? child.status.href : '/' + child.status.href}}"
+                 th:target="${child.spec.target?.value}"
+                 th:attr="data-nav-href=${child.status.href}">
+                <span th:if="${theme.config.header?.menu_icons != false}"
+                      th:replace="~{modules/menu-icon :: icon(${child})}"></span>
+                <span th:text="${child.status.displayName}"></span>
+                <svg class="ext" th:if="${child.spec.target?.value == '_blank'}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7 M8 7h9v9"/></svg>
+              </a>
+            </div>
+          </div>
+        </nav>
+        <div class="top-actions">
+          <button class="icon-btn" type="button" data-search-open aria-label="搜索"
+                  th:if="${theme.config.header?.show_search != false and pluginFinder.available('PluginSearchWidget')}">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+          </button>
+          <button class="icon-btn" type="button" data-theme-toggle aria-label="切换深浅模式"
+                  th:if="${theme.config.header?.show_theme_toggle != false}">
+            <svg class="ico-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>
+            <svg class="ico-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2 M12 20v2 M4.9 4.9l1.4 1.4 M17.7 17.7l1.4 1.4 M2 12h2 M20 12h2 M4.9 19.1l1.4-1.4 M17.7 6.3l1.4-1.4"/></svg>
+          </button>
+          <th:block th:if="${theme.config.header?.show_login != false}">
+            <a class="btn btn-solid btn-login" sec:authorize="isAnonymous()" th:href="@{/login}">登录</a>
+            <div class="user-menu" sec:authorize="isAuthenticated()" data-user-menu>
+              <button class="avatar-btn" type="button" data-user-menu-btn aria-haspopup="true" aria-expanded="false" aria-label="账户菜单">
+                <img data-user-avatar alt="" hidden />
+                <span class="avatar-fallback" data-user-fallback>我</span>
+              </button>
+              <div class="user-dropdown" data-user-dropdown role="menu">
+                <div class="user-head">
+                  <img data-user-avatar alt="" hidden />
+                  <span class="avatar-fallback" data-user-fallback>我</span>
+                  <span class="user-id"><strong data-user-name>已登录</strong><small data-user-handle></small></span>
+                  <span class="user-role" sec:authorize="hasRole('super-role')">管理员</span>
+                </div>
+                <a role="menuitem" sec:authorize="hasRole('super-role')" th:href="@{/console}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+                  <span>管理后台</span></a>
+                <a role="menuitem" sec:authorize="hasRole('super-role')" href="/themes/geek-blog/assets/cover-tool.html" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 15-4.5-4.5L6 21"/></svg>
+                  <span>封面生成</span></a>
+                <a role="menuitem" th:href="@{/uc/profile}">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>
+                  <span>个人资料</span></a>
+                <a role="menuitem" th:if="${not #strings.isEmpty(theme.config.header?.account_url)}" th:href="${theme.config.header.account_url}" target="_blank" rel="noopener noreferrer">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>
+                  <span>账号管理</span>
+                  <svg class="ext" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7 M8 7h9v9"/></svg></a>
+                <form th:action="@{/logout}" method="post" class="user-logout-form">
+                  <button type="submit" role="menuitem">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5 M21 12H9"/></svg>
+                    <span>退出登录</span></button>
+                </form>
+              </div>
+            </div>
+          </th:block>
+        </div>
+      </div>
+    </header>
+
+    <div class="drawer-mask" data-drawer-close></div>
+    <aside class="drawer" aria-label="移动端菜单">
+      <div class="drawer-head">
+        <a class="brand" th:href="@{/}">
+          <img class="logo-light" th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
+          <img class="logo-light" th:if="${#strings.isEmpty(site.logo)}" th:src="@{/assets/logo/logo-light.png}" th:alt="${site.title}" />
+          <img class="logo-dark" th:if="${not #strings.isEmpty(site.darkLogo) and site.darkLogo != site.logo}" th:src="${site.darkLogo}" th:alt="${site.title}" />
+          <img class="logo-dark" th:if="${#strings.isEmpty(site.darkLogo) or site.darkLogo == site.logo}" th:src="@{/assets/logo/logo-dark.png}" th:alt="${site.title}" />
+          <span class="brand-name" th:text="${site.title}"></span>
+        </a>
+        <button class="icon-btn" type="button" data-drawer-close aria-label="关闭菜单">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+      </div>
+      <nav class="drawer-nav" th:with="menu = ${menuFinder.getPrimary()}">
+        <div class="drawer-item" th:each="item : ${menu.menuItems}">
+          <div class="drawer-row">
+            <a th:href="@{${#strings.startsWith(item.status.href, 'http') or #strings.startsWith(item.status.href, '/') or #strings.startsWith(item.status.href, '#') ? item.status.href : '/' + item.status.href}}"
+               th:target="${item.spec.target?.value}"
+               th:attr="data-nav-href=${item.status.href}">
+              <span th:if="${theme.config.header?.menu_icons != false}"
+                    th:replace="~{modules/menu-icon :: icon(${item})}"></span>
+              <span th:text="${item.status.displayName}"></span>
+            </a>
+            <button class="drawer-toggle" type="button" data-drawer-toggle
+                    th:if="${not #lists.isEmpty(item.children)}"
+                    aria-expanded="false" aria-label="展开子菜单">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+            </button>
+          </div>
+          <div class="drawer-sub" th:if="${not #lists.isEmpty(item.children)}">
+            <div class="drawer-sub-in">
+              <a th:each="child : ${item.children}" th:href="@{${#strings.startsWith(child.status.href, 'http') or #strings.startsWith(child.status.href, '/') or #strings.startsWith(child.status.href, '#') ? child.status.href : '/' + child.status.href}}"
+                 th:target="${child.spec.target?.value}"
+                 th:attr="data-nav-href=${child.status.href}">
+                <span th:if="${theme.config.header?.menu_icons != false}"
+                      th:replace="~{modules/menu-icon :: icon(${child})}"></span>
+                <span th:text="${child.status.displayName}"></span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+      <div class="drawer-foot">
+        <button class="btn" type="button" data-search-open
+                th:if="${theme.config.header?.show_search != false and pluginFinder.available('PluginSearchWidget')}">搜索</button>
+        <button class="btn" type="button" data-theme-toggle
+                th:if="${theme.config.header?.show_theme_toggle != false}">深浅模式</button>
+        <a class="btn btn-solid" sec:authorize="isAnonymous()" th:href="@{/login}">登录</a>
+        <a class="btn btn-solid" sec:authorize="hasRole('super-role')" th:href="@{/console}">管理后台</a>
+        <a class="btn" sec:authorize="isAuthenticated()" th:href="@{/uc/profile}">个人资料</a>
+        <a class="btn" sec:authorize="isAuthenticated()" th:if="${not #strings.isEmpty(theme.config.header?.account_url)}" th:href="${theme.config.header.account_url}" target="_blank" rel="noopener noreferrer">账号管理</a>
+        <form th:action="@{/logout}" method="post" sec:authorize="isAuthenticated()" class="drawer-logout"><button class="btn" type="submit">退出登录</button></form>
+      </div>
+    </aside>
+
+    <main class="wrap">
+      <th:block th:replace="${content}" />
+    </main>
+
+    <footer class="site-footer">
+      <div class="foot-in">
+        <div class="foot-brand">
+          <a class="brand" th:href="@{/}">
+            <img class="logo-light" th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
+            <img class="logo-light" th:if="${#strings.isEmpty(site.logo)}" th:src="@{/assets/logo/logo-light.png}" th:alt="${site.title}" />
+            <img class="logo-dark" th:if="${not #strings.isEmpty(site.darkLogo) and site.darkLogo != site.logo}" th:src="${site.darkLogo}" th:alt="${site.title}" />
+            <img class="logo-dark" th:if="${#strings.isEmpty(site.darkLogo) or site.darkLogo == site.logo}" th:src="@{/assets/logo/logo-dark.png}" th:alt="${site.title}" />
+            <span class="brand-name" th:text="${site.title}"></span>
+          </a>
+          <p th:if="${not #strings.isEmpty(site.subtitle)}" th:text="${site.subtitle}"></p>
+          <th:block th:with="socialItems=${theme.config.social?.items ?: theme.config.footer?.socials}">
+          <div class="foot-socials"
+               th:if="${theme.config.social?.show_footer != false and socialItems != null and not #lists.isEmpty(socialItems)}">
+            <a th:each="s : ${socialItems}" th:href="${s.url}"
+               target="_blank" rel="noopener noreferrer" th:title="${s.name}" th:aria-label="${s.name}"><span th:replace="~{modules/social-icon :: icon(${s})}"></span></a>
+          </div>
+          </th:block>
+        </div>
+        <th:block th:with="fmenuName=${theme.config.footer?.footer_menu}, fmenu=${not #strings.isEmpty(fmenuName) ? menuFinder.getByName(fmenuName) : null}">
+        <div class="foot-col foot-sites" th:if="${fmenu != null and not #lists.isEmpty(fmenu.menuItems)}">
+          <div class="foot-menu">
+            <div class="foot-menu-group" th:each="item : ${fmenu.menuItems}">
+              <a class="foot-menu-top" th:if="${#lists.isEmpty(item.children)}"
+                 th:href="@{${#strings.startsWith(item.status.href, 'http') or #strings.startsWith(item.status.href, '/') or #strings.startsWith(item.status.href, '#') ? item.status.href : '/' + item.status.href}}"
+                 th:target="${item.spec.target?.value}" rel="noopener noreferrer">
+                <span th:replace="~{modules/menu-icon :: icon(${item})}"></span>
+                <span th:text="${item.status.displayName}"></span>
+              </a>
+              <th:block th:unless="${#lists.isEmpty(item.children)}">
+                <div class="foot-menu-head">
+                  <span th:replace="~{modules/menu-icon :: icon(${item})}"></span>
+                  <span th:text="${item.status.displayName}"></span>
+                </div>
+                <div class="foot-site-grid" th:with="menuMax=${theme.config.footer?.footer_menu_max ?: 5}">
+                  <a th:each="child, childStat : ${item.children}"
+                     th:classappend="${childStat.index >= menuMax ? 'foot-more-item' : ''}"
+                     th:href="@{${#strings.startsWith(child.status.href, 'http') or #strings.startsWith(child.status.href, '/') or #strings.startsWith(child.status.href, '#') ? child.status.href : '/' + child.status.href}}"
+                     th:target="${child.spec.target?.value}" rel="noopener noreferrer">
+                    <span th:replace="~{modules/menu-icon :: icon(${child})}"></span>
+                    <span th:text="${child.status.displayName}"></span>
+                  </a>
+                  <button type="button" class="foot-more-btn" data-foot-more
+                          th:if="${#lists.size(item.children) > menuMax}">更多</button>
+                </div>
+              </th:block>
+            </div>
+          </div>
+        </div>
+        </th:block>
+        <div class="foot-col foot-friends" th:if="${theme.config.footer?.friend_links_enable != false and pluginFinder.available('PluginLinks')}"
+             th:with="friendLinks=${linkFinder.random(theme.config.footer?.friend_links_count ?: 6)}">
+          <div class="foot-menu-head"><span>友情链接</span></div>
+          <a th:each="link : ${friendLinks}" th:href="${link.spec.url}" target="_blank" rel="noopener noreferrer"
+             th:text="${link.spec.displayName}"></a>
+          <a class="foot-friends-apply" th:href="@{/links}"><span>申请友链</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7 M8 7h9v9"/></svg></a>
+        </div>
+      </div>
+      <div class="foot-bar">
+        <span th:text="${'© ' + #dates.format(#dates.createNow(), 'yyyy') + ' ' + site.title}"></span>
+        <th:block th:with="statusApi=${not #strings.isEmpty(theme.config.footer?.status_api) ? theme.config.footer.status_api : (not #strings.isEmpty(theme.config.footer?.status_badge) ? #strings.replace(theme.config.footer.status_badge, '/badge-img', '') : '')},
+                           statusLink=${not #strings.isEmpty(theme.config.footer?.status_link) ? theme.config.footer.status_link : #strings.replace(statusApi, '/api/status/', '/status/')}">
+          <a class="foot-status" th:if="${theme.config.footer?.status_enable != false and not #strings.isEmpty(statusApi)}" th:href="${statusLink}" target="_blank" rel="noopener noreferrer"
+             aria-label="服务状态" data-foot-status th:attr="data-status-api=${statusApi}">
+            <span class="foot-status-dot" data-status-dot aria-hidden="true"></span>
+            <span data-status-label>服务状态</span>
+          </a>
+        </th:block>
+        <a class="foot-beian" th:if="${not #strings.isEmpty(theme.config.footer?.beian)}"
+           href="https://beian.miit.gov.cn/" target="_blank" rel="noopener noreferrer"
+           th:text="${theme.config.footer.beian}"></a>
+        <a class="foot-beian" th:if="${not #strings.isEmpty(theme.config.footer?.police_beian)}"
+           href="https://beian.mps.gov.cn/#/query/webSearch" target="_blank" rel="noopener noreferrer"
+           th:text="${theme.config.footer.police_beian}"></a>
+        <span class="foot-powered" th:if="${theme.config.footer?.powered != false}">
+          Powered by <a href="https://www.halo.run" target="_blank" rel="noopener noreferrer">Halo</a>
+          · <span>GeekBlog</span>
+        </span>
+      </div>
+      <halo:footer />
+    </footer>
+
+    <button class="back-top" type="button" data-back-top aria-label="回到顶部"
+            th:if="${theme.config.features?.back_top != false}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+    </button>
+    <script th:src="@{/assets/main.js(ver='1.2.2')}"></script>
+  </body>
+</html>

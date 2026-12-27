@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${'瞬间 / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="page-head" style="text-align:center"><h1><span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 3 14h7l-1 8 10-12h-7l1-8z"/></svg></span>瞬间</h1><p>日常碎片与随手记</p></div>
+    <div class="chips" style="justify-content:center" th:if="${tags != null and not #lists.isEmpty(tags)}">
+      <a class="chip" th:href="@{/moments}"
+         th:classappend="${param.tag == null or #lists.isEmpty(param.tag) ? ' on' : ''}">全部</a>
+      <a class="chip" th:each="tag : ${tags}" th:href="@{/moments(tag=${tag.name})}"
+         th:classappend="${param.tag != null and #lists.contains(param.tag, tag.name) ? ' on' : ''}"
+         th:text="${'#' + tag.name}"></a>
+    </div>
+    <div class="moment-list" th:if="${not #lists.isEmpty(moments.items)}">
+      <th:block th:each="moment : ${moments.items}">
+        <article th:replace="~{modules/moment-card :: card(${moment})}"></article>
+      </th:block>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(moments.items)}">
+      <h2>这里还没有瞬间</h2><p>发一条瞬间，它就会出现在这里。</p></div>
+    <nav th:replace="~{modules/pagination :: pagination(${moments})}"></nav>
+  </th:block>
+</html>

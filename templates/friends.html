@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${singlePage.spec.title + ' / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="wrap-narrow" style="margin:0 auto">
+      <div class="page-head"><h1 th:text="${singlePage.spec.title}"></h1>
+        <p>订阅友站的最新动态</p></div>
+      <div class="prose" style="margin-bottom:20px"
+           th:if="${singlePage.content != null and not #strings.isEmpty(singlePage.content.content)}"
+           th:utext="${singlePage.content.content}"></div>
+      <div th:with="feed = ${linkFeedFinder.list({limit: 50})}">
+        <div class="feed-list" th:if="${not #lists.isEmpty(feed.items)}">
+          <article class="feed-item" th:each="item : ${feed.items}">
+            <img th:if="${not #strings.isEmpty(item.authorLogo)}" th:src="${item.authorLogo}"
+                 th:alt="${item.author}" loading="lazy" />
+            <span class="fallback" th:unless="${not #strings.isEmpty(item.authorLogo)}"
+                  th:text="${#strings.isEmpty(item.author) ? '友' : #strings.substring(item.author, 0, 1)}"></span>
+            <div class="feed-main">
+              <div class="feed-head"><b th:text="${item.author}"></b>
+                <time th:if="${item.publishedAt != null}"
+                      th:text="${#dates.format(item.publishedAt, 'yyyy-MM-dd HH:mm')}"></time></div>
+              <h2><a th:href="${item.url}" target="_blank" rel="noopener noreferrer"
+                     th:text="${item.title}"></a></h2>
+              <p th:if="${not #strings.isEmpty(item.summary)}" th:text="${item.summary}"></p>
+            </div>
+          </article>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(feed.items)}">
+          <h2>暂无朋友圈动态</h2><p>友站更新后会出现在这里。</p></div>
+      </div>
+    </div>
+  </th:block>
+</html>

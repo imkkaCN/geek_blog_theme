@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${'标签 / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="page-head"><h1><span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z M7.5 7h.01"/></svg></span>标签</h1><p>按标签浏览全部文章</p></div>
+    <div class="tag-cloud" th:if="${not #lists.isEmpty(tags)}">
+      <a class="chip" th:each="tag : ${tags}" th:href="@{${tag.status.permalink}}">
+        <span th:text="${tag.spec.displayName}"></span><b th:text="${tag.postCount}"></b>
+      </a>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(tags)}">
+      <h2>还没有标签</h2><p>给文章打上标签后会出现在这里。</p></div>
+  </th:block>
+</html>

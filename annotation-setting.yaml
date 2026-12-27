@@ -1,0 +1,31 @@
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: geek-blog-menuitem-icon
+spec:
+  targetRef:
+    group: ""
+    kind: MenuItem
+  formSchema:
+    - $formkit: iconify
+      name: icon
+      label: 图标
+      format: svg
+      value-only: true
+      help: "菜单项左侧图标，留空则按菜单名称自动匹配。"
+---
+apiVersion: v1alpha1
+kind: AnnotationSetting
+metadata:
+  name: geek-blog-category-icon
+spec:
+  targetRef:
+    group: content.halo.run
+    kind: Category
+  formSchema:
+    - $formkit: iconify
+      name: icon
+      label: 图标
+      format: svg
+      value-only: true
+      help: "分类卡片图标，留空使用默认文件夹图标。"

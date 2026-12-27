@@ -1,0 +1,173 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>文章封面生成 · GeekBlog</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:"PingFang SC","Microsoft YaHei",sans-serif;background:#0a0a0a;color:#ededed}
+.wrap{max-width:1040px;margin:0 auto;padding:28px 18px 60px}h1{font-size:22px;margin:0 0 4px}p{color:#a3a3a3;font-size:13px;margin:0 0 20px;line-height:1.6}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:20px;align-items:start}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+.card{background:#171717;border:1px solid #262626;border-radius:12px;padding:16px}
+label{display:block;font-size:12px;color:#a3a3a3;margin:14px 0 6px}label:first-child{margin-top:0}
+label b{color:#ededed;font-weight:600;float:right}
+input,select{width:100%;background:#111;border:1px solid #333;border-radius:8px;color:#ededed;padding:9px 10px;font-size:14px}
+input[type=range]{padding:0;accent-color:#fff}
+input[type=color]{padding:2px;height:38px;cursor:pointer}
+.row{display:flex;gap:8px}.row>*{flex:1}
+.seg{display:flex;background:#111;border:1px solid #333;border-radius:8px;overflow:hidden}
+.seg button{flex:1;background:none;border:0;color:#a3a3a3;padding:9px 0;font-size:13px;cursor:pointer;margin:0;border-radius:0;width:auto}
+.seg button.on{background:#fff;color:#000;font-weight:600}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}
+.sw{width:38px;height:38px;border-radius:8px;border:2px solid transparent;cursor:pointer;padding:0;margin:0}
+.sw.on{border-color:#fff}
+button.act{background:#fff;color:#000;border:0;border-radius:8px;padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;width:100%;margin-top:12px}
+button.ghost{background:#262626;color:#ededed}button:disabled{opacity:.4;cursor:not-allowed}
+canvas{width:100%;border-radius:12px;border:1px solid #262626;display:block}
+#msg{font-size:13px;margin-top:10px;word-break:break-all;color:#a3a3a3;line-height:1.6}#msg a{color:#fff}
+#hint{font-size:12px;margin-top:6px;color:#f0b429;display:none;line-height:1.5}
+body.sample .wrap{padding:0;max-width:none}body.sample h1,body.sample p,body.sample .card{display:none}
+body.sample .grid{grid-template-columns:1fr;gap:0}body.sample canvas{border:0;border-radius:0;width:1200px;height:630px}
+</style></head><body><div class="wrap">
+<h1>文章封面生成</h1><p>大字平分在图标两侧（2 / 4 / 6 字），1200×630。未登录只能下载 PNG；登录博客后台后可直接上传到附件（走博客附件存储）。</p>
+<div class="grid"><div class="card">
+<label>标题（2 / 4 / 6 字，平分两侧）</label><input id="text" maxlength="6" value="免费加速">
+<div id="hint"></div>
+<label>副标题（可选）</label><input id="sub" value="">
+<label>图标链接</label><input id="iconUrl" placeholder="https://…/icon.png">
+<label>或上传图标</label><input id="iconFile" type="file" accept="image/*">
+<label>图标板形状</label>
+<div class="seg" id="shapeSeg">
+<button data-v="rounded" class="on">圆角</button><button data-v="circle">圆形</button><button data-v="square">方形</button>
+</div>
+<label>图标板透明度 <b id="tileOpVal">55%</b></label><input id="tileOp" type="range" min="0" max="100" value="55">
+<label>图标大小 <b id="iconScaleVal">78%</b></label><input id="iconScale" type="range" min="40" max="110" value="78">
+<label>文字透明度 <b id="textOpVal">72%</b></label><input id="textOp" type="range" min="25" max="100" value="72">
+<label>背景</label>
+<div class="swatches" id="bgSwatches"></div>
+<div class="row" style="margin-top:8px">
+<div><label style="margin-top:0">渐变起色</label><input id="bg1" type="color" value="#4da3ff"></div>
+<div><label style="margin-top:0">渐变止色</label><input id="bg2" type="color" value="#1f6fe0"></div>
+</div>
+<button id="dl" class="act ghost">下载 PNG</button>
+<button id="up" class="act">生成并上传到附件</button>
+<div id="msg"></div>
+</div><div><canvas id="cv" width="1200" height="630"></canvas></div></div></div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let icon=null,shape='rounded';
+const $=id=>document.getElementById(id);
+const presets=[
+ {name:'蓝',bg1:'#4da3ff',bg2:'#1f6fe0'},
+ {name:'紫',bg1:'#a78bfa',bg2:'#6d4bd8'},
+ {name:'黑',bg1:'#2b2b2e',bg2:'#0a0a0a'},
+ {name:'灰',bg1:'#8a8a8a',bg2:'#4a4a4a'},
+ {name:'白',bg1:'#ffffff',bg2:'#dcdcdc'},
+ {name:'青',bg1:'#2dd4bf',bg2:'#0e7490'},
+ {name:'橙',bg1:'#fbbf24',bg2:'#ea580c'},
+ {name:'粉',bg1:'#f9a8d4',bg2:'#db2777'}
+];
+const swBox=$('bgSwatches');
+presets.forEach((p,i)=>{const b=document.createElement('button');b.className='sw'+(i===0?' on':'');b.title=p.name;
+ b.style.background='linear-gradient(135deg,'+p.bg1+','+p.bg2+')';
+ b.onclick=()=>{$('bg1').value=p.bg1;$('bg2').value=p.bg2;
+  swBox.querySelectorAll('.sw').forEach(x=>x.classList.remove('on'));b.classList.add('on');draw()};
+ swBox.appendChild(b)});
+function hexRgb(h){const n=parseInt(h.slice(1),16);return[n>>16&255,n>>8&255,n&255]}
+function lum(h){const[r,g,b]=hexRgb(h);return(.299*r+.587*g+.114*b)/255}
+function validText(){const t=$('text').value.trim();return t.length>=2&&t.length<=6&&t.length%2===0}
+function tilePath(x,y,s){ctx.beginPath();
+ if(shape==='circle')ctx.arc(x+s/2,y+s/2,s/2,0,Math.PI*2);
+ else ctx.roundRect(x,y,s,s,shape==='square'?10:56)}
+function draw(){
+ const bg1=$('bg1').value,bg2=$('bg2').value;
+ const dark=(lum(bg1)+lum(bg2))/2<.62;
+ const fg=dark?'255,255,255':'17,17,17';
+ // background gradient, lighter top-left like reference
+ const g=ctx.createLinearGradient(0,0,900,630);g.addColorStop(0,bg1);g.addColorStop(1,bg2);
+ ctx.fillStyle=g;ctx.fillRect(0,0,1200,630);
+ const rg=ctx.createRadialGradient(600,290,60,600,290,620);
+ rg.addColorStop(0,'rgba(255,255,255,.20)');rg.addColorStop(1,'rgba(255,255,255,0)');
+ ctx.fillStyle=rg;ctx.fillRect(0,0,1200,630);
+ const text=$('text').value.trim();
+ const hint=$('hint'),ok=validText();
+ hint.style.display=ok?'none':'block';
+ if(!ok)hint.textContent='标题需为 2 / 4 / 6 字平分图标两侧，当前 '+text.length+' 字，请改成偶数字。';
+ $('dl').disabled=!ok;$('up').disabled=!ok;
+ const tile=248,tx=600-tile/2,ty=315-tile/2-14;
+ if(ok){
+  const half=text.length/2,left=text.slice(0,half),right=text.slice(half);
+  // font size by chars per side; not stretched tall
+  const size=half===1?252:half===2?218:158;
+  ctx.save();ctx.translate(0,301);ctx.scale(1,1.08);
+  ctx.font='900 '+size+'px "Noto Sans SC","PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+  try{ctx.letterSpacing='4px'}catch(e){}
+  ctx.textBaseline='middle';
+  const op=$('textOp').value/100;
+  const tg=ctx.createLinearGradient(0,-size/2,0,size/2);
+  tg.addColorStop(0,'rgba('+fg+','+op+')');tg.addColorStop(1,'rgba('+fg+','+(op*.72)+')');
+  ctx.fillStyle=tg;
+  ctx.shadowColor='rgba(0,0,0,.14)';ctx.shadowBlur=10;ctx.shadowOffsetY=4;
+  // inner edges slide slightly under the icon tile, body stays readable
+  ctx.textAlign='right';ctx.fillText(left,600-tile/2+58,0);
+  ctx.textAlign='left';ctx.fillText(right,600+tile/2-58,0);
+  ctx.restore();
+ }
+ // ground shadow -> tile floats, distinct from background
+ ctx.save();ctx.translate(600,ty+tile+26);ctx.scale(1,.16);
+ const gs=ctx.createRadialGradient(0,0,10,0,0,150);
+ gs.addColorStop(0,'rgba(0,0,0,.38)');gs.addColorStop(1,'rgba(0,0,0,0)');
+ ctx.fillStyle=gs;ctx.beginPath();ctx.arc(0,0,150,0,Math.PI*2);ctx.fill();ctx.restore();
+ // glass tile, opacity adjustable, no thick border
+ const top=$('tileOp').value/100;
+ ctx.save();ctx.shadowColor='rgba(0,0,0,.34)';ctx.shadowBlur=38;ctx.shadowOffsetY=18;
+ const tg2=ctx.createLinearGradient(tx,ty,tx+tile,ty+tile);
+ tg2.addColorStop(0,'rgba(255,255,255,'+(.92*top)+')');
+ tg2.addColorStop(.55,'rgba(255,255,255,'+(.62*top)+')');
+ tg2.addColorStop(1,'rgba(255,255,255,'+(.34*top)+')');
+ ctx.fillStyle=tg2;tilePath(tx,ty,tile);ctx.fill();ctx.restore();
+ ctx.save();tilePath(tx,ty,tile);ctx.clip();
+ const sheen=ctx.createLinearGradient(tx,ty,tx,ty+tile);
+ sheen.addColorStop(0,'rgba(255,255,255,'+(.5*top)+')');
+ sheen.addColorStop(.4,'rgba(255,255,255,0)');
+ sheen.addColorStop(1,'rgba(0,0,0,.10)');
+ ctx.fillStyle=sheen;ctx.fillRect(tx,ty,tile,tile);
+ if(icon){const box=tile*$('iconScale').value/100;
+  const s=Math.min(box/icon.width,box/icon.height),w=icon.width*s,h=icon.height*s;
+  ctx.save();ctx.shadowColor='rgba(0,0,0,.26)';ctx.shadowBlur=16;ctx.shadowOffsetY=7;
+  ctx.drawImage(icon,600-w/2,ty+tile/2-h/2,w,h);ctx.restore()}
+ ctx.restore();
+ ctx.strokeStyle='rgba(255,255,255,'+(.55*Math.max(top,.25))+')';ctx.lineWidth=1.5;
+ tilePath(tx+.75,ty+.75,tile-1.5);ctx.stroke();
+ const sub=$('sub').value.trim();
+ if(sub){ctx.fillStyle='rgba('+fg+',.78)';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='600 38px "PingFang SC","Microsoft YaHei",sans-serif';ctx.fillText(sub,600,566)}
+}
+function loadIcon(src){const im=new Image();if(/^https?:/.test(src))im.crossOrigin='anonymous';
+ im.onload=()=>{icon=im;draw()};im.onerror=()=>{msg('图标加载失败，换个链接或上传文件')};im.src=src}
+function msg(h){$('msg').innerHTML=h}
+['text','sub','bg1','bg2'].forEach(id=>$(id).addEventListener('input',draw));
+[['tileOp','tileOpVal'],['iconScale','iconScaleVal'],['textOp','textOpVal']].forEach(([a,b])=>{
+ $(a).addEventListener('input',()=>{$(b).textContent=$(a).value+'%';draw()})});
+$('shapeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+ shape=b.dataset.v;$('shapeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});
+$('iconUrl').addEventListener('change',e=>{if(e.target.value)loadIcon(e.target.value)});
+$('iconFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadIcon(URL.createObjectURL(f))});
+// sample / preset mode via query: ?sample=1&text=文件传输&shape=circle&bg1=..&bg2=..&icon=..
+const q=new URLSearchParams(location.search);
+if(q.get('sample'))document.body.classList.add('sample');
+if(q.get('text'))$('text').value=q.get('text');
+if(q.get('sub'))$('sub').value=q.get('sub');
+if(q.get('bg1'))$('bg1').value=q.get('bg1');
+if(q.get('bg2'))$('bg2').value=q.get('bg2');
+if(q.get('tileOp')){$('tileOp').value=q.get('tileOp');$('tileOpVal').textContent=q.get('tileOp')+'%'}
+if(q.get('shape')){const b=$('shapeSeg').querySelector('[data-v="'+q.get('shape')+'"]');if(b)b.click()}
+loadIcon(q.get('icon')||'/themes/geek-blog/assets/logo/logo-dark.png');draw();
+if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Noto Sans SC"').then(draw);
+function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
+$('dl').onclick=async()=>{if(!validText())return;const a=document.createElement('a');
+ a.href=URL.createObjectURL(await blob());a.download='cover-'+Date.now()+'.png';a.click()};
+$('up').onclick=async e=>{if(!validText())return;e.target.disabled=true;msg('上传中…');
+ try{const fd=new FormData();fd.append('file',await blob(),'cover-'+Date.now()+'.png');
+ let r=await fetch('/apis/api.console.halo.run/v1alpha1/attachments/upload',{method:'POST',body:fd});
+ if(!r.ok)throw new Error('HTTP '+r.status+'（未登录只能下载；请先登录博客后台再上传）');
+ const j=await r.json();const url=(j.status&&j.status.permalink)||j.permalink||'';
+ msg('已上传到附件库：<a href="'+url+'" target="_blank">'+url+'</a><br>在文章编辑里选它作封面即可。');
+ }catch(err){msg('上传失败：'+err.message)}e.target.disabled=!validText()};
+</script></body></html>

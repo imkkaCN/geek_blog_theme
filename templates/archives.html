@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${'归档 / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="wrap-narrow" style="margin:0 auto">
+      <div class="page-head"><h1><span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8v13H3V8 M1 3h22v5H1z M10 12h4"/></svg></span>归档</h1>
+        <p th:text="${'共 ' + archives.total + ' 篇文章'}"></p></div>
+      <th:block th:each="archive : ${archives.items}">
+        <div class="arch-year" th:text="${archive.year}"></div>
+        <th:block th:each="month : ${archive.months}">
+          <div class="arch-month" th:text="${month.month + ' 月'}"></div>
+          <div class="arch-row" th:each="post : ${month.posts}">
+            <time th:if="${post.spec.publishTime != null}" th:attr="datetime=${post.spec.publishTime}"
+                  th:text="${#dates.format(post.spec.publishTime, 'MM-dd')}"></time>
+            <a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a>
+          </div>
+        </th:block>
+      </th:block>
+      <div class="empty" th:if="${#lists.isEmpty(archives.items)}">
+        <h2>还没有文章</h2><p>发布文章后，归档会出现在这里。</p></div>
+      <nav th:replace="~{modules/pagination :: pagination(${archives})}"></nav>
+    </div>
+  </th:block>
+</html>

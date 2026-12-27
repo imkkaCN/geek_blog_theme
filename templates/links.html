@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${'链接 / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="page-head"><h1><span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71 M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg></span>链接</h1><p>友情链接与常用站点</p></div>
+    <th:block th:if="${groups != null and not #lists.isEmpty(groups)}">
+      <section class="link-group" th:each="group : ${groups}"
+               th:if="${not #lists.isEmpty(group.links)}">
+        <h2 th:text="${group.spec.displayName}"></h2>
+        <div class="link-grid">
+          <a class="link-card" th:each="link : ${group.links}" th:href="${link.spec.url}"
+             target="_blank" rel="noopener noreferrer">
+            <img th:if="${not #strings.isEmpty(link.spec.logo)}" th:src="${link.spec.logo}"
+                 th:alt="${link.spec.displayName}" loading="lazy" />
+            <span class="fallback" th:unless="${not #strings.isEmpty(link.spec.logo)}"
+                  th:text="${#strings.isEmpty(link.spec.displayName) ? '链' : #strings.substring(link.spec.displayName, 0, 1)}"></span>
+            <div>
+              <h3 th:text="${link.spec.displayName}"></h3>
+              <p th:if="${not #strings.isEmpty(link.spec.description)}" th:text="${link.spec.description}"></p>
+            </div>
+          </a>
+        </div>
+      </section>
+    </th:block>
+    <div class="empty" th:if="${groups == null or #lists.isEmpty(groups)}">
+      <h2>还没有链接</h2><p>在后台添加友情链接后会出现在这里。</p></div>
+
+    <section class="apply-steps" aria-label="友链申请步骤">
+      <div class="apply-step"><span class="apply-step-num">1</span><div><h3>添加本站</h3><p>先在你的站点友链页加上本站（下方资料可复制）</p></div></div>
+      <div class="apply-step"><span class="apply-step-num">2</span><div><h3>留言 / 表单申请</h3><p>在本页下方评论区留言，或填申请表单 / 邮件申请</p></div></div>
+      <div class="apply-step"><span class="apply-step-num">3</span><div><h3>审核通过展示</h3><p>核对无误后通过审核，友链展示在本页</p></div></div>
+    </section>
+    <p class="apply-msg" th:if="${param.applied == 'success'}" role="status">申请已提交，等待审核。</p>
+    <p class="apply-msg" th:if="${param.applied == 'error' or param.applied == 'disabled'}" role="alert"
+       th:text="${param.message ?: '提交失败，请稍后再试'}"></p>
+    <div class="apply-grid">
+      <section class="apply-card">
+        <h2>申请友链</h2>
+        <ul>
+          <li>站点可正常访问，内容原创、持续更新</li>
+          <li>请先添加本站友链（右侧资料可复制）</li>
+          <li>不接受采集站、广告站与违法违规内容</li>
+        </ul>
+        <form class="apply-form" th:if="${linkApplicationEnabled == true}" method="post" th:action="@{/links/apply/submit}">
+          <input type="hidden" name="_csrf" th:value="${csrfToken}" />
+          <label>网站地址 *<input name="url" type="url" required placeholder="https://example.com" /></label>
+          <label>网站名称 *<input name="displayName" required placeholder="站点名称" /></label>
+          <label>Logo 地址<input name="logo" type="url" placeholder="https://example.com/logo.png" /></label>
+          <label>联系邮箱<input name="email" type="email" placeholder="you@example.com" /></label>
+          <label class="full">网站描述<textarea name="description" rows="2" placeholder="一句话介绍"></textarea></label>
+          <label class="full">反链地址<input name="backlink" type="url" placeholder="你放本站链接的页面" /></label>
+          <label class="full">验证码 *
+            <span class="captcha-row"><img src="/links/apply/captcha" alt="验证码" title="点击刷新" onclick="this.src='/links/apply/captcha?t='+Date.now()" /><input name="captchaCode" required minlength="5" maxlength="5" autocomplete="off" style="flex:1" /></span>
+          </label>
+          <button type="submit">提交申请</button>
+        </form>
+        <p th:unless="${linkApplicationEnabled == true}">在线申请暂未开放，可在评论区留言申请<th:block th:if="${not #strings.isEmpty(theme.config.links?.apply_email)}">，或邮件申请：<a th:href="${'mailto:' + theme.config.links.apply_email + '?subject=友链申请'}" th:text="${theme.config.links.apply_email}"></a></th:block>。</p>
+      </section>
+      <section class="apply-card">
+        <h2>我的资料</h2>
+        <p>添加本站友链时复制以下信息：</p>
+        <div class="copy-row"><code th:text="${site.title}"></code><button type="button" th:attr="data-copy=${site.title}">复制</button></div>
+        <div class="copy-row" th:if="${not #strings.isEmpty(site.url)}"><code th:text="${site.url}"></code><button type="button" th:attr="data-copy=${site.url}">复制</button></div>
+        <div class="copy-row" th:if="${not #strings.isEmpty(site.logo)}"><code th:text="${site.logo}"></code><button type="button" th:attr="data-copy=${site.logo}">复制头像</button></div>
+        <div class="copy-row" th:with="siteDesc=${not #strings.isEmpty(theme.config.links?.site_description) ? theme.config.links.site_description : site.subtitle}" th:if="${not #strings.isEmpty(theme.config.links?.site_description) or not #strings.isEmpty(site.subtitle)}"><code th:text="${siteDesc}"></code><button type="button" th:attr="data-copy=${siteDesc}">复制简介</button></div>
+        <th:block th:with="rssUrl=${#strings.endsWith(site.url ?: '', '/') ? site.url + 'rss.xml' : (site.url ?: '') + '/rss.xml'}"><div class="copy-row" th:if="${not #strings.isEmpty(site.url)}"><code th:text="${rssUrl}"></code><button type="button" th:attr="data-copy=${rssUrl}">复制 RSS</button></div></th:block>
+      </section>
+    </div>
+    <section class="comments" th:if="${haloCommentEnabled}">
+      <h2>留言申请</h2>
+      <p class="comments-hint">也可以直接在下方评论区留言申请友链，写上站点名称、地址、Logo 与简介即可。</p>
+      <halo:comment group="plugin.halo.run" kind="Plugin" th:attr="name=${pluginName}" />
+    </section>
+    <script>document.querySelectorAll('[data-copy]').forEach(function(b){b.addEventListener('click',function(){navigator.clipboard.writeText(b.dataset.copy).then(function(){b.textContent='已复制';setTimeout(function(){b.textContent='复制'},1500)})})});</script>
+  </th:block>
+</html>

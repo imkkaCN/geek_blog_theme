@@ -1,0 +1,39 @@
+<article class="moment-card" th:fragment="card(moment)"
+  th:with="owner=${moment.owner},
+           authorName=${owner != null ? owner.displayName : '匿名作者'},
+           authorAvatar=${owner != null ? owner.avatar : ''},
+           media=${moment.spec.content != null ? moment.spec.content.medium : null},
+           tags=${moment.spec.tags}">
+  <div class="moment-head">
+    <img th:if="${not #strings.isEmpty(authorAvatar)}" th:src="${authorAvatar}" th:alt="${authorName}" loading="lazy" />
+    <span class="fallback" th:unless="${not #strings.isEmpty(authorAvatar)}"
+          th:text="${#strings.isEmpty(authorName) ? 'A' : #strings.substring(authorName, 0, 1)}"></span>
+    <div>
+      <b th:text="${authorName}"></b>
+      <a th:href="@{'/moments/' + ${moment.metadata.name}}">
+        <time th:if="${moment.spec.releaseTime != null}"
+              th:attr="datetime=${moment.spec.releaseTime}"
+              th:text="${#dates.format(moment.spec.releaseTime, 'yyyy-MM-dd HH:mm')}"></time>
+      </a>
+    </div>
+  </div>
+  <div class="moment-body"
+       th:if="${moment.spec.content != null and not #strings.isEmpty(moment.spec.content.html)}"
+       th:utext="${moment.spec.content.html}"></div>
+  <div class="moment-media" th:if="${media != null and not #lists.isEmpty(media)}">
+    <th:block th:each="item : ${media}">
+      <img th:if="${item.type.name == 'PHOTO'}" th:src="${item.url}" th:alt="${authorName}" loading="lazy" />
+      <video th:if="${item.type.name == 'VIDEO'}" th:src="${item.url}" controls></video>
+      <audio th:if="${item.type.name == 'AUDIO'}" th:src="${item.url}" controls></audio>
+      <a class="btn" th:if="${item.type.name == 'POST'}" th:href="@{${item.url}}">阅读关联文章</a>
+    </th:block>
+  </div>
+  <div class="moment-foot">
+    <a class="tag" th:each="tag : ${tags}" th:href="@{/moments(tag=${tag})}"
+       th:text="${'#' + tag}"></a>
+    <span class="stats" th:if="${moment.stats != null}">
+      <span th:if="${moment.stats.upvote > 0}" th:text="${'点赞 ' + moment.stats.upvote}"></span>
+      <span th:if="${moment.stats.totalComment > 0}" th:text="${'评论 ' + moment.stats.totalComment}"></span>
+    </span>
+  </div>
+</article>

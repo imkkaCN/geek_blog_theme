@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${'分类 / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <div class="page-head"><h1><span class="page-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>分类</h1><p>按主题浏览全部文章</p></div>
+    <div class="cat-grid" th:if="${not #lists.isEmpty(categories)}">
+      <div class="cat-card" th:each="cat : ${categories}">
+        <div class="cat-head">
+          <span class="cat-ico" th:if="${#annotations.contains(cat, 'icon') and not #strings.isEmpty(#annotations.get(cat, 'icon'))}" th:utext="${#annotations.get(cat, 'icon')}"></span>
+          <span class="cat-ico" th:unless="${#annotations.contains(cat, 'icon') and not #strings.isEmpty(#annotations.get(cat, 'icon'))}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg></span>
+          <h2><a th:href="@{${cat.status.permalink}}" th:text="${cat.spec.displayName}"></a></h2>
+        </div>
+        <p th:if="${not #strings.isEmpty(cat.spec.description)}" th:text="${cat.spec.description}"></p>
+        <span class="count" th:text="${cat.postCount + ' 篇文章'}"></span>
+        <div class="cat-children" th:if="${not #lists.isEmpty(cat.children)}">
+          <a class="tag" th:each="child : ${cat.children}" th:href="@{${child.status.permalink}}"
+             th:text="${child.spec.displayName + ' · ' + child.postCount}"></a>
+        </div>
+      </div>
+    </div>
+    <div class="empty" th:if="${#lists.isEmpty(categories)}">
+      <h2>还没有分类</h2><p>在后台创建分类后会出现在这里。</p></div>
+  </th:block>
+</html>

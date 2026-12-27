@@ -1,0 +1,352 @@
+apiVersion: v1alpha1
+kind: Setting
+metadata:
+  name: geek-blog-setting
+spec:
+  forms:
+    - group: tools
+      label: 工具
+      formSchema:
+        - $el: a
+          attrs:
+            href: "/themes/geek-blog/assets/cover-tool.html"
+            target: _blank
+            rel: noopener
+            style: "display:inline-flex;align-items:center;gap:6px;padding:8px 16px;border-radius:8px;background:#171717;color:#fff;font-size:14px;font-weight:600;text-decoration:none;"
+          children: "打开封面生成工具 ↗"
+        - $el: p
+          attrs:
+            style: "margin:8px 0 0;font-size:13px;line-height:1.6;color:#71717a;"
+          children: "填 2/4/6 字标题、选图标与背景，生成后可直接上传到附件，再到文章编辑里选作封面。"
+    - group: style
+      label: 样式
+      formSchema:
+        - $formkit: radio
+          name: color_scheme
+          label: 默认配色
+          value: system
+          options:
+            - {label: 跟随系统, value: system}
+            - {label: 深色, value: dark}
+            - {label: 浅色, value: light}
+        - $formkit: radio
+          name: density
+          label: 内容密度
+          value: compact
+          options:
+            - {label: 紧凑, value: compact}
+            - {label: 舒适, value: comfortable}
+        - $formkit: radio
+          name: radius
+          label: 圆角
+          value: md
+          options:
+            - {label: 小, value: sm}
+            - {label: 中, value: md}
+            - {label: 大, value: lg}
+        - $formkit: switch
+          name: bg_grid
+          label: 背景网格纹理
+          value: true
+    - group: header
+      label: 顶栏
+      formSchema:
+        - $formkit: switch
+          name: show_site_name
+          label: 显示站名（Logo 旁）
+          value: true
+        - $formkit: switch
+          name: sticky
+          label: 顶栏吸顶
+          value: true
+        - $formkit: switch
+          name: menu_icons
+          label: 菜单图标
+          help: 优先使用菜单项后台配置的图标，未配置时按名称自动匹配
+          value: true
+        - $formkit: switch
+          name: show_search
+          label: 搜索按钮
+          value: true
+        - $formkit: switch
+          name: show_theme_toggle
+          label: 深浅切换按钮
+          value: true
+        - $formkit: switch
+          name: show_login
+          label: 登录 / 后台按钮
+          value: true
+        - $formkit: text
+          name: account_url
+          label: 账号管理链接（留空隐藏）
+          help: 登录后用户菜单与移动端抽屉里的「账号管理」跳转地址，如外部 SSO 账号中心；留空不显示该入口。
+          value: ""
+        - $formkit: radio
+          name: login_mode
+          label: 登录方式
+          help: 本地表单为主；SSO 优先时社交登录按钮置顶、本地表单折叠为次选；仅 SSO 时隐藏本地表单（请确认 SSO 可用，谨防锁死管理员）。SSO 入口来自 Halo 社交登录插件，未配置插件且未填下方跳转地址时自动回退本地表单。
+          value: local
+          options:
+            - {label: 本地表单为主, value: local}
+            - {label: SSO 优先（本地折叠兜底）, value: sso_first}
+            - {label: 仅 SSO 跳转, value: sso_only}
+        - $formkit: text
+          name: sso_url
+          label: SSO 跳转地址（留空用社交登录插件入口）
+          help: 填外部 SSO 登录地址后主按钮直接跳转该地址；留空则使用 Halo 社交登录插件提供的入口（如已配置的 OAuth2/SSO 提供商）。
+          value: ""
+        - $formkit: text
+          name: sso_label
+          label: SSO 社交登录按钮文案（留空用插件默认）
+          help: 登录页 SSO 按钮显示的文字，如「GeekAuth 登录」；留空显示插件提供的名称。
+          value: ""
+        - $formkit: text
+          name: login_canonical_url
+          label: 登录页正式地址（可选）
+          help: 站点有多个访问域名且社交登录回调绑定正式域名时填写，如 https://blog.example.com/login；从其他域名点社交登录会先跳到此地址再发起。留空不跳转。
+          value: ""
+    - group: home
+      label: 首页
+      formSchema:
+        - $formkit: switch
+          name: hero_enable
+          label: 首页头图区
+          value: true
+        - $formkit: text
+          name: hero_title
+          label: 头图标题（留空用站名）
+          value: ""
+        - $formkit: text
+          name: hero_subtitle
+          label: 头图副标题（留空用站点副标题）
+          value: ""
+        - $formkit: text
+          name: hero_image
+          label: 头图配图地址
+          value: ""
+          help: 留空则头图不显示配图，建议填附件库图片地址
+        - $formkit: switch
+          name: hitokoto_enable
+          label: 头图副标题后一言
+          value: true
+        - $formkit: text
+          name: hitokoto_api
+          label: 一言来源接口
+          help: 返回纯文本或 JSON（含 hitokoto 字段）均可，留空只显示本地句
+          value: "https://v1.hitokoto.cn/?encode=text"
+        - $formkit: text
+          name: hitokoto_fallback
+          label: 一言本地兜底句
+          value: "记录每一次折腾。"
+        - $formkit: switch
+          name: announcement_enable
+          label: 首页公告
+          value: true
+        - $formkit: text
+          name: announcement_text
+          label: 公告内容
+          value: ""
+        - $formkit: text
+          name: announcement_link
+          label: 公告链接（留空不可点）
+          value: ""
+        - $formkit: switch
+          name: pinned_enable
+          label: 首页置顶文章区
+          help: 读取后台文章置顶标记，无置顶文章时自动隐藏
+          value: true
+        - $formkit: switch
+          name: show_categories
+          label: 分类筛选条
+          value: true
+        - $formkit: radio
+          name: layout
+          label: 文章布局
+          value: grid
+          options:
+            - {label: 卡片网格, value: grid}
+            - {label: 列表, value: list}
+        - $formkit: switch
+          name: card_cover
+          label: 卡片封面图
+          value: true
+        - $formkit: switch
+          name: sidebar
+          label: 右侧边栏（作者 / 分类 / 标签）
+          value: true
+    - group: post
+      label: 文章
+      formSchema:
+        - $formkit: switch
+          name: toc_enable
+          label: 文章目录
+          value: true
+        - $formkit: switch
+          name: reading_progress
+          label: 阅读进度条
+          value: true
+        - $formkit: switch
+          name: word_count
+          label: 字数与阅读时长
+          value: true
+        - $formkit: switch
+          name: code_copy
+          label: 代码块复制按钮
+          value: true
+        - $formkit: switch
+          name: heading_anchor
+          label: 标题锚点链接
+          value: true
+        - $formkit: switch
+          name: author_card
+          label: 文末作者卡
+          value: true
+        - $formkit: switch
+          name: cursor_nav
+          label: 上下篇导航
+          value: true
+        - $formkit: switch
+          name: comments
+          label: 评论区
+          value: true
+    - group: social
+      label: 社交链接
+      formSchema:
+        - $formkit: switch
+          name: show_hero
+          label: 头图显示社交图标
+          value: true
+        - $formkit: switch
+          name: show_footer
+          label: 页脚显示社交图标
+          value: true
+        - $el: a
+          attrs:
+            href: "https://qr.imkka.cn"
+            target: _blank
+            rel: noopener
+            style: "display:inline-flex;align-items:center;gap:6px;padding:7px 14px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;"
+          children: "二维码工具 qr.imkka.cn ↗"
+        - $el: a
+          attrs:
+            href: "https://icon.imkka.cn"
+            target: _blank
+            rel: noopener
+            style: "display:inline-flex;align-items:center;gap:6px;padding:7px 14px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;"
+          children: "图标库 icon.imkka.cn ↗"
+        - $el: a
+          attrs:
+            href: "https://favicon.imkka.cn"
+            target: _blank
+            rel: noopener
+            style: "display:inline-flex;align-items:center;gap:6px;padding:7px 14px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;"
+          children: "图标提取 favicon.imkka.cn ↗"
+        - $formkit: repeater
+          name: items
+          label: 社交链接列表
+          help: QQ / 微信等需要二维码的，推荐先用我们的二维码工具 https://qr.imkka.cn 生成二维码链接，再把链接填到下面。图标可选预置品牌图标，也可填自定义图标图片链接（填了优先用自定义）。
+          value: []
+          children:
+            - $formkit: text
+              name: name
+              label: 名称
+            - $formkit: text
+              name: url
+              label: 链接
+              help: QQ / 微信二维码链接可用 https://qr.imkka.cn 生成。
+            - $formkit: select
+              name: icon
+              label: 预置图标
+              value: link
+              options:
+                - {label: 自动匹配, value: auto}
+                - {label: X, value: x}
+                - {label: GitHub, value: github}
+                - {label: Telegram, value: telegram}
+                - {label: 邮箱, value: mail}
+                - {label: RSS, value: rss}
+                - {label: QQ, value: qq}
+                - {label: 微信, value: wechat}
+                - {label: B站, value: bilibili}
+                - {label: 微博, value: weibo}
+                - {label: 抖音, value: douyin}
+                - {label: 小红书, value: xiaohongshu}
+                - {label: 公众号, value: gongzhonghao}
+                - {label: 知乎, value: zhihu}
+                - {label: YouTube, value: youtube}
+                - {label: Discord, value: discord}
+                - {label: 通用链接, value: link}
+            - $formkit: text
+              name: icon_url
+              label: 自定义图标链接（可选，优先）
+    - group: footer
+      label: 页脚
+      formSchema:
+        - $formkit: switch
+          name: status_enable
+          label: 页脚显示服务状态
+          value: false
+        - $formkit: text
+          name: status_api
+          label: 状态 JSON 地址
+          help: 页脚原生渲染状态点与文字（主题色/字体），前端拉取此 JSON 的 overall/label；留空不显示状态。
+          value: ""
+        - $formkit: text
+          name: status_link
+          label: 状态页链接（点击跳转）
+          value: ""
+        - $formkit: text
+          name: beian
+          label: ICP 备案号（留空不显示）
+          help: 页脚显示并链接到工信部备案查询。
+          value: ""
+        - $formkit: text
+          name: police_beian
+          label: 公安备案号（留空不显示）
+          help: 如「豫公网安备 41010002000000 号」，页脚显示并链接到公安备案查询。
+          value: ""
+        - $formkit: switch
+          name: powered
+          label: 显示 Powered by Halo
+          value: true
+        - $formkit: menuSelect
+          name: footer_menu
+          label: 底部菜单
+          help: 选择一个 Halo 菜单渲染到页脚右侧（左右分栏），子菜单默认展开显示；在后台「菜单」里维护。
+          value: ""
+        - $formkit: number
+          name: footer_menu_max
+          label: 底部菜单每列最多展示数
+          help: 每列竖着最多显示几条，超出的收进「更多」，点击展开。
+          value: 5
+        - $formkit: switch
+          name: friend_links_enable
+          label: 页脚友情链接
+          value: true
+        - $formkit: number
+          name: friend_links_count
+          label: 友情链接随机展示个数
+          value: 6
+    - group: links
+      label: 友链
+      formSchema:
+        - $formkit: text
+          name: apply_email
+          label: 友链申请邮箱（留空不显示）
+          help: 在线申请未开放时在链接页显示的申请邮箱。
+          value: ""
+        - $formkit: text
+          name: site_description
+          label: 本站简介（友链资料，留空用站点副标题）
+          value: ""
+    - group: features
+      label: 功能
+      formSchema:
+        - $formkit: switch
+          name: back_top
+          label: 回到顶部按钮
+          value: true
+        - $formkit: switch
+          name: card_animation
+          label: 卡片入场动画
+          value: true

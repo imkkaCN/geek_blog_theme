@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${singlePage.spec.title + ' / ' + site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <article class="article">
+      <h1 th:text="${singlePage.spec.title}"></h1>
+      <div class="meta" th:if="${singlePage.spec.publishTime != null}">
+        <time th:attr="datetime=${singlePage.spec.publishTime}"
+              th:text="${#dates.format(singlePage.spec.publishTime, 'yyyy-MM-dd')}"></time>
+        <span th:text="${'阅读 ' + singlePage.stats.visit}"></span>
+      </div>
+      <div class="article-cover" th:if="${not #strings.isEmpty(singlePage.spec.cover)}">
+        <img th:src="${singlePage.spec.cover}" th:alt="${singlePage.spec.title}" />
+      </div>
+      <div class="prose" th:utext="${singlePage.content.content}"></div>
+      <section class="comments" th:if="${haloCommentEnabled}">
+        <h2>评论</h2>
+        <halo:comment group="content.halo.run" kind="SinglePage" th:attr="name=${singlePage.metadata.name}" />
+      </section>
+    </article>
+  </th:block>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html xmlns:th="https://www.thymeleaf.org"
+      th:replace="~{layout :: html(head = ~{::head}, content = ~{::content})}">
+  <th:block th:fragment="head">
+    <title th:text="${site.title}"></title>
+  </th:block>
+  <th:block th:fragment="content">
+    <section class="hero" th:if="${theme.config.home?.hero_enable != false}"
+             th:with="heroImg=${theme.config.home?.hero_image ?: ''}"
+             th:style="${#strings.isEmpty(heroImg) ? '' : 'background-image:linear-gradient(90deg,rgba(10,10,10,.88) 0%,rgba(10,10,10,.72) 46%,rgba(10,10,10,.18) 78%,rgba(10,10,10,.05) 100%),url(' + heroImg + ')'}">
+      <div class="hero-main">
+        <div class="hero-title-row">
+          <img class="hero-logo logo-light" th:if="${not #strings.isEmpty(site.logo)}" th:src="${site.logo}" th:alt="${site.title}" />
+          <img class="hero-logo logo-light" th:if="${#strings.isEmpty(site.logo)}" th:src="@{/assets/logo/logo-light.png}" th:alt="${site.title}" />
+          <img class="hero-logo logo-dark" th:if="${not #strings.isEmpty(site.darkLogo) and site.darkLogo != site.logo}" th:src="${site.darkLogo}" th:alt="${site.title}" />
+          <img class="hero-logo logo-dark" th:if="${#strings.isEmpty(site.darkLogo) or site.darkLogo == site.logo}" th:src="@{/assets/logo/logo-dark.png}" th:alt="${site.title}" />
+          <h1 th:text="${not #strings.isEmpty(theme.config.home?.hero_title) ? theme.config.home.hero_title : site.title}"></h1>
+        </div>
+          <p class="hero-subtitle" th:text="${not #strings.isEmpty(theme.config.home?.hero_subtitle) ? theme.config.home.hero_subtitle : site.subtitle}"></p>
+          <p class="hero-hitokoto" data-hitokoto
+             th:if="${theme.config.home?.hitokoto_enable != false}"
+             th:attr="data-api=${theme.config.home?.hitokoto_api ?: 'https://v1.hitokoto.cn/?encode=text'},data-fallback=${theme.config.home?.hitokoto_fallback ?: '把家里的服务器，折腾成自己的工作台。'}"
+             th:text="${'「' + (theme.config.home?.hitokoto_fallback ?: '把家里的服务器，折腾成自己的工作台。') + '」'}"></p>
+          <th:block th:with="socialItems=${theme.config.social?.items ?: theme.config.footer?.socials}">
+          <div class="hero-socials"
+               th:if="${theme.config.social?.show_hero != false and socialItems != null and not #lists.isEmpty(socialItems)}">
+            <a th:each="s : ${socialItems}" th:href="${s.url}" target="_blank" rel="noopener noreferrer" th:title="${s.name}" th:aria-label="${s.name}"><span th:replace="~{modules/social-icon :: icon(${s})}"></span></a>
+          </div>
+          </th:block>
+      </div>
+      <div class="hero-stats">
+        <a th:href="@{/archives}" aria-label="查看全部文章"><b th:text="${posts.total}"></b><span>文章</span></a>
+        <a th:href="@{/categories}" aria-label="查看全部分类" th:with="cats = ${categoryFinder.listAll()}"><b th:text="${#lists.size(cats)}"></b><span>分类</span></a>
+      </div>
+    </section>
+    <div class="announce" th:if="${theme.config.home?.announcement_enable != false and not #strings.isEmpty(theme.config.home?.announcement_text)}">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 14v-3z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
+      <span class="announce-label">公告</span>
+      <a th:if="${not #strings.isEmpty(theme.config.home?.announcement_link)}"
+         th:href="${theme.config.home.announcement_link}" th:text="${theme.config.home.announcement_text}"></a>
+      <span th:if="${#strings.isEmpty(theme.config.home?.announcement_link)}"
+            th:text="${theme.config.home.announcement_text}"></span>
+    </div>
+    <section class="pinned-sec" th:if="${theme.config.home?.pinned_enable != false}"
+             th:with="pinnedPosts=${postFinder.list({pinned: true, page: 1, size: 4})}">
+      <th:block th:if="${not #lists.isEmpty(pinnedPosts.items)}">
+        <div class="sec-head">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 17v5"/><path d="M9 3h6l1 7 3 3H5l3-3 1-7z"/></svg>
+          <h2>置顶文章</h2>
+        </div>
+        <div class="pinned-list">
+          <article class="pinned-card" th:each="post : ${pinnedPosts.items}">
+            <a class="pinned-cover" th:if="${not #strings.isEmpty(post.spec.cover)}"
+               th:href="@{${post.status.permalink}}">
+              <img th:src="${post.spec.cover}" th:alt="${post.spec.title}" loading="lazy" />
+            </a>
+            <div class="pinned-body">
+              <div class="meta">
+                <span class="pin">置顶</span>
+                <time th:if="${post.spec.publishTime != null}"
+                      th:attr="datetime=${post.spec.publishTime}"
+                      th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"></time>
+                <a th:each="cat : ${post.categories}" th:href="@{${cat.status.permalink}}"
+                   th:text="${cat.spec.displayName}"></a>
+              </div>
+              <h3><a th:href="@{${post.status.permalink}}" th:text="${post.spec.title}"></a></h3>
+              <p class="excerpt" th:if="${not #strings.isEmpty(post.status.excerpt)}"
+                 th:text="${post.status.excerpt}"></p>
+            </div>
+            <span class="pinned-stats">
+              <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"/><circle cx="12" cy="12" r="3"/></svg><span th:text="${post.stats.visit}"></span></span>
+              <span class="stat"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg><span th:text="${post.stats.comment}"></span></span>
+            </span>
+          </article>
+        </div>
+      </th:block>
+    </section>
+    <div class="home-toolbar">
+    <div class="chips" th:if="${theme.config.home?.show_categories != false}"
+         th:with="cats = ${categoryFinder.listAll()}">
+      <a class="chip on" th:href="@{/}">全部</a>
+      <a class="chip" th:each="cat : ${cats}" th:href="@{${cat.status.permalink}}">
+        <span th:text="${cat.spec.displayName}"></span><b th:text="${cat.postCount}"></b>
+      </a>
+    </div>
+    </div>
+    <div class="home-layout" th:classappend="${theme.config.home?.sidebar != false ? 'has-sidebar' : ''}">
+      <div class="home-main">
+        <div class="grid" th:classappend="${theme.config.home?.layout == 'list' ? 'list' : ''}"
+             th:if="${not #lists.isEmpty(posts.items)}">
+          <th:block th:each="post : ${posts.items}">
+            <article th:replace="~{modules/post-card :: card(${post})}"></article>
+          </th:block>
+        </div>
+        <div class="empty" th:if="${#lists.isEmpty(posts.items)}">
+          <h2>还没有文章</h2><p>发布文章后，它会出现在这里。</p>
+        </div>
+        <nav th:replace="~{modules/pagination :: pagination(${posts})}"></nav>
+      </div>
+      <aside class="sidebar" th:if="${theme.config.home?.sidebar != false}">
+        <section class="side-card" th:with="cats = ${categoryFinder.listAll()}">
+          <h3>分类</h3>
+          <a class="side-row" th:each="cat : ${cats}" th:href="@{${cat.status.permalink}}">
+            <span th:text="${cat.spec.displayName}"></span><b th:text="${cat.postCount}"></b>
+          </a>
+        </section>
+        <section class="side-card">
+          <h3>快速入口</h3>
+          <a class="side-row" th:href="@{/archives}"><span>归档</span></a>
+          <a class="side-row" th:href="@{/tags}"><span>标签</span></a>
+          <a class="side-row" th:href="@{/moments}"><span>瞬间</span></a>
+          <a class="side-row" th:href="@{/friends}"><span>朋友圈</span></a>
+          <a class="side-row" th:href="@{/links}"><span>友链</span></a>
+        </section>
+      </aside>
+    </div>
+  </th:block>
+</html>
