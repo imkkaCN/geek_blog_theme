@@ -18,6 +18,10 @@ spec:
           attrs:
             style: "margin:8px 0 0;font-size:13px;line-height:1.6;color:#71717a;"
           children: "填 2/4/6 字标题、选图标与背景，生成后可直接上传到附件，再到文章编辑里选作封面。"
+        - $el: p
+          attrs:
+            style: "margin:8px 0 0;font-size:13px;line-height:1.6;color:#b45309;"
+          children: "⚠️ 不要启用 Shiki 代码高亮插件：它会模糊非聚焦代码行，主题已自带代码高亮与复制按钮。"
     - group: style
       label: 样式
       formSchema:
