@@ -195,9 +195,11 @@ function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
 $('dl').onclick=async()=>{if(!validText())return;const a=document.createElement('a');
  a.href=URL.createObjectURL(await blob());a.download='cover-'+Date.now()+'.png';a.click()};
 (async()=>{try{const r=await fetch('/apis/api.console.halo.run/v1alpha1/users/-/permissions',{credentials:'same-origin'});
- const j=await r.json();const roles=j.roles||[],perms=j.permissions||[];
- canUpload=roles.includes('super-role')||perms.includes('system:attachments:manage')||perms.includes('*');
- if(!canUpload){$('up').disabled=true;$('up').textContent='上传需管理员登录';
+ const j=await r.json();const flat=JSON.stringify(j);
+ const roles=(j.roles||[]).map(x=>typeof x==='string'?x:((x.metadata&&x.metadata.name)||x.name||''));
+ canUpload=flat.includes('super-role')||flat.includes('attachments:manage')||flat.includes('attachment:manage')||roles.some(x=>/admin|super/.test(x));
+ if(canUpload){$('up').disabled=!validText();$('up').textContent='生成并上传到附件';msg('')}
+ else{$('up').disabled=true;$('up').textContent='上传需管理员登录';
   msg(roles.length?'当前账号非管理员，不能上传到附件库，可下载 PNG。':'未登录：可下载 PNG；管理员登录博客后可直接上传。')}
  }catch(e){}})();
 function xsrf(){const m=document.cookie.match(/XSRF-TOKEN=([^;]+)/);return m?decodeURIComponent(m[1]):''}

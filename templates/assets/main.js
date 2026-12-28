@@ -213,14 +213,19 @@
             "(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*" + (hashComment ? "|#[^\\n]*" : "") + ")" +
             '|("(?:\\.|[^"\\\\])*"|\'(?:\\.|[^\'\\\\])*\'|`(?:\\.|[^`\\\\])*`)' +
             "|(@[A-Za-z_]\\w*)" +
-            "|\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b" +
+            "|(\\$\\{?[A-Za-z_]\\w*\\}?|--?[A-Za-z][\\w-]*)" +
+            "|\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?(?:[eE][+-]?\\d+)?[fFdDlL]?)\\b" +
             "|\\b(" + kw + ")\\b" +
-            "|([A-Za-z_$][\\w$]*)(?=\\s*\\()", "g");
+            "|\\b([A-Z][A-Za-z0-9_$]*)\\b" +
+            "|([A-Za-z_$][\\w$]*)(?=\\s*\\()" +
+            "|\\.( [A-Za-z_$][\\w$]*)".replace(" ", "") +
+            "|(=>|===|!==|==|!=|<=|>=|&&|\\|\\||\\+\\+|--|[-+*/%=<>!&|^~?:]+)", "g");
           var out = "", last = 0, m;
           while ((m = re.exec(text))) {
             out += esc(text.slice(last, m.index));
-            var cls = m[1] ? "tok-com" : m[2] ? "tok-str" : m[3] ? "tok-ann" : m[4] ? "tok-num" : m[5] ? "tok-kw" : "tok-fn";
-            out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+            var cls = m[1] ? "tok-com" : m[2] ? "tok-str" : m[3] ? "tok-ann" : m[4] ? "tok-var" : m[5] ? "tok-num" : m[6] ? "tok-kw" : m[7] ? "tok-type" : m[8] ? "tok-fn" : m[9] ? "tok-prop" : "tok-op";
+            var colors={"tok-kw":"#ff7b72","tok-str":"#a5d6a7","tok-num":"#ffb86b","tok-com":"#8b949e","tok-ann":"#f2cc60","tok-fn":"#79c0ff","tok-type":"#ffa657","tok-prop":"#7ee787","tok-var":"#d2a8ff","tok-op":"#ff9ecb"};
+            out += '<span class="' + cls + '" style="color:' + colors[cls] + ';-webkit-text-fill-color:' + colors[cls] + '">' + esc(m[0]) + "</span>";
             last = m.index + m[0].length;
             if (m[0].length === 0) re.lastIndex++;
           }

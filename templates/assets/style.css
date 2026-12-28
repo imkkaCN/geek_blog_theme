@@ -1022,10 +1022,27 @@ search-modal{position:relative;z-index:200}
   font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);
   font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
 .prose pre[data-lang]{padding-top:36px}
-.tok-kw{color:#c792ea}.tok-str{color:#98c379}.tok-num{color:#d19a66}
-.tok-com{color:#7f848e;font-style:italic}.tok-ann{color:#e5c07b}.tok-fn{color:#61afef}
-[data-theme="light"] .tok-kw{color:#7c3aed}[data-theme="light"] .tok-str{color:#15803d}
-[data-theme="light"] .tok-num{color:#b45309}[data-theme="light"] .tok-com{color:#6b7280}
-[data-theme="light"] .tok-ann{color:#a16207}[data-theme="light"] .tok-fn{color:#2563eb}
+.prose pre code{color:#e6edf3!important;-webkit-text-fill-color:#e6edf3!important}
+.tok-kw{color:#ff7b72!important;-webkit-text-fill-color:#ff7b72!important;font-weight:600}
+.tok-str{color:#a5d6a7!important;-webkit-text-fill-color:#a5d6a7!important}
+.tok-num{color:#ffb86b!important;-webkit-text-fill-color:#ffb86b!important}
+.tok-com{color:#8b949e!important;-webkit-text-fill-color:#8b949e!important;font-style:italic}
+.tok-ann{color:#f2cc60!important;-webkit-text-fill-color:#f2cc60!important}
+.tok-fn{color:#79c0ff!important;-webkit-text-fill-color:#79c0ff!important}
+.tok-type{color:#ffa657!important;-webkit-text-fill-color:#ffa657!important}
+.tok-prop{color:#7ee787!important;-webkit-text-fill-color:#7ee787!important}
+.tok-var{color:#d2a8ff!important;-webkit-text-fill-color:#d2a8ff!important}
+.tok-op{color:#ff9ecb!important;-webkit-text-fill-color:#ff9ecb!important}
+[data-theme="light"] .prose pre code{color:#24292f!important;-webkit-text-fill-color:#24292f!important}
+[data-theme="light"] .tok-kw{color:#cf222e!important;-webkit-text-fill-color:#cf222e!important}
+[data-theme="light"] .tok-str{color:#116329!important;-webkit-text-fill-color:#116329!important}
+[data-theme="light"] .tok-num{color:#953800!important;-webkit-text-fill-color:#953800!important}
+[data-theme="light"] .tok-com{color:#57606a!important;-webkit-text-fill-color:#57606a!important}
+[data-theme="light"] .tok-ann{color:#9a6700!important;-webkit-text-fill-color:#9a6700!important}
+[data-theme="light"] .tok-fn{color:#0550ae!important;-webkit-text-fill-color:#0550ae!important}
+[data-theme="light"] .tok-type{color:#953800!important;-webkit-text-fill-color:#953800!important}
+[data-theme="light"] .tok-prop{color:#116329!important;-webkit-text-fill-color:#116329!important}
+[data-theme="light"] .tok-var{color:#8250df!important;-webkit-text-fill-color:#8250df!important}
+[data-theme="light"] .tok-op{color:#bf3989!important;-webkit-text-fill-color:#bf3989!important}
 .code-copy{opacity:1}
 @media(hover:hover){.code-copy{opacity:0}.code-wrap:hover .code-copy,.code-copy:focus-visible{opacity:1}}
