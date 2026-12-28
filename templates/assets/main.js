@@ -387,6 +387,9 @@
         .catch(function () { if (timer) clearTimeout(timer); fail(); });
     });
 
+
+    /* shiki fix lives in noblur() below (outside init) */
+
     /* footer menu: more expand */
     document.querySelectorAll("[data-foot-more]").forEach(function (btn) {
       btn.addEventListener("click", function () {
@@ -410,5 +413,49 @@
         .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
     }
   }
+  /* Shiki (Lit) shadow DOM focus-blur: .has-focused .line:not(.focused)
+     {filter:blur(.095rem);opacity:.7}. Theme CSS cannot reach shadow DOM.
+     Lit's first render can wipe a <style> appended before upgrade/render,
+     so keep re-ensuring: adoptedStyleSheets + <style>, watched by
+     MutationObserver and a 60s interval scan. */
+  function noblur() {
+    var CSS = ".has-focused .line:not(.focused){filter:none!important;opacity:1!important;transition:none!important}" +
+              ".line{filter:none!important;opacity:1!important}";
+    var sheet = null;
+    try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); } catch (e) {}
+    function ensure(el) {
+      var sr = el.shadowRoot;
+      if (!sr) return;
+      if (sheet && sr.adoptedStyleSheets && sr.adoptedStyleSheets.indexOf(sheet) === -1) {
+        try { sr.adoptedStyleSheets = sr.adoptedStyleSheets.concat(sheet); } catch (e) {}
+      }
+      if (!sr.querySelector("#geekblog-noblur")) {
+        var st = document.createElement("style");
+        st.id = "geekblog-noblur";
+        st.textContent = CSS;
+        sr.appendChild(st);
+      }
+      if (!el.__gbWatch && "MutationObserver" in window) {
+        el.__gbWatch = true;
+        new MutationObserver(function () { ensure(el); })
+          .observe(sr, { childList: true });
+      }
+    }
+    function scan() {
+      document.querySelectorAll("shiki-code").forEach(ensure);
+    }
+    scan();
+    if (window.customElements && customElements.whenDefined) {
+      customElements.whenDefined("shiki-code").then(function () {
+        scan(); setTimeout(scan, 300); setTimeout(scan, 1000);
+      });
+    }
+    var n = 0;
+    var iv = setInterval(function () {
+      scan();
+      if (++n > 120) clearInterval(iv); /* 60s */
+    }, 500);
+  }
+  try { noblur(); } catch (e) {}
   init();
 })();
