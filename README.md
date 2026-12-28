@@ -29,22 +29,29 @@
 
 ## 📸 预览
 
+**首页（桌面端）** — 头图统计、分类筛选、等高卡片
+
 ![首页桌面端](screenshots/home-desktop.png)
 
-| 首页手机端 | 文章页手机端 |
-| --- | --- |
-| ![首页手机端](screenshots/home-mobile.png) | ![文章页手机端](screenshots/post-mobile.png) |
-| 头图与社交图标 | 悬浮目录，点开浮层 |
+**关于我** — 资料卡 / 技术栈 / 项目 / GitHub 贡献日历
 
-| 关于我 | 页脚 |
-| --- | --- |
-| ![关于我页面](screenshots/about-desktop.png) | ![页脚](screenshots/footer.png) |
-| 资料卡 / 技术栈 / 项目 / 贡献日历 | 菜单 / 友链 / 服务状态 |
+![关于我页面](screenshots/about-desktop.png)
 
-| 登录页 | 封面生成工具 |
-| --- | --- |
-| ![登录页](screenshots/login-mobile.png) | ![封面生成工具](screenshots/cover-tool.png) |
-| SSO 优先，本地表单折叠兜底 | 大字 + 玻璃图标板，一键出图 |
+**手机端** — 首页 / 文章页（悬浮目录）/ 登录页（SSO 优先，本地表单折叠兜底）
+
+<p align="center">
+  <img src="screenshots/home-mobile.png" width="260" alt="首页手机端" />
+  <img src="screenshots/post-mobile.png" width="260" alt="文章页手机端" />
+  <img src="screenshots/login-mobile.png" width="260" alt="登录页手机端" />
+</p>
+
+**封面生成工具** — 填关键词、选图标，大字 + 玻璃图标板一键出图
+
+![封面生成工具](screenshots/cover-tool.png)
+
+**页脚** — 菜单 / 友链 / 服务状态
+
+![页脚](screenshots/footer.png)
 
 ## 🚀 安装
 
