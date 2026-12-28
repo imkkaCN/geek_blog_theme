@@ -10,7 +10,7 @@
 ![License MIT](https://img.shields.io/badge/License-MIT-52525b?style=flat-square)
 ![Version 1.2.20](https://img.shields.io/badge/Version-1.2.20-171717?style=flat-square)
 
-[🌐 预览站点](https://blog.imkka.cn) · [🛒 Halo 应用市场](https://www.halo.run/store/apps/app-k9i81qmj) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/imkkaCN/geek_blog_theme/issues)
+[🌐 预览站点](https://blog.imkka.cn) · [🛒 Halo 应用市场](https://www.halo.run/store/apps/app-k9i81qmj) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/imkkaCN/geek_blog_theme/issues) · [💬 QQ 群【Geek | 极客】](https://qm.qq.com/q/5U9ijvYc6s)
 
 ---
 
@@ -99,7 +99,7 @@ zip -r geek-blog.zip theme.yaml settings.yaml annotation-setting.yaml templates 
 
 ## 🤝 贡献与交流
 
-遇到问题或有建议，欢迎提 [Issue](https://github.com/imkkaCN/geek_blog_theme/issues)；也欢迎 Fork 后提交 Pull Request。
+遇到问题或有建议，欢迎提 [Issue](https://github.com/imkkaCN/geek_blog_theme/issues)；也欢迎 Fork 后提交 Pull Request。交流反馈可加 QQ 群：[点击链接加入群聊【Geek | 极客】](https://qm.qq.com/q/5U9ijvYc6s)。
 
 ## 📄 许可证
 
