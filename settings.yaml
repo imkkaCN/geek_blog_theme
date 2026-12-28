@@ -159,6 +159,11 @@ spec:
           name: show_categories
           label: 分类筛选条
           value: true
+        - $formkit: number
+          name: categories_limit
+          label: 分类筛选条显示数量
+          help: 首页分类栏最多显示几个分类，超出的收进「更多」，点击跳分类页。
+          value: 8
         - $formkit: radio
           name: layout
           label: 文章布局

@@ -77,10 +77,14 @@
     </section>
     <div class="home-toolbar">
     <div class="chips" th:if="${theme.config.home?.show_categories != false}"
-         th:with="cats = ${categoryFinder.listAll()}">
+         th:with="cats = ${categoryFinder.listAll()}, catLimit = ${theme.config.home?.categories_limit ?: 8}">
       <a class="chip on" th:href="@{/}">全部</a>
-      <a class="chip" th:each="cat : ${cats}" th:href="@{${cat.status.permalink}}">
+      <a class="chip" th:each="cat, stat : ${cats}" th:if="${stat.index < catLimit}"
+         th:href="@{${cat.status.permalink}}">
         <span th:text="${cat.spec.displayName}"></span><b th:text="${cat.postCount}"></b>
+      </a>
+      <a class="chip" th:if="${#lists.size(cats) > catLimit}" th:href="@{/categories}">
+        <span>更多</span><b th:text="${#lists.size(cats) - catLimit}"></b>
       </a>
     </div>
     </div>
