@@ -1,6 +1,8 @@
-![GeekBlog 首页预览](screenshot.png)
+<p align="center">
+  <img src="https://blog.imkka.cn/themes/geek-blog/assets/logo/favicon-192.png" width="96" alt="GeekBlog Logo">
+</p>
 
-# GeekBlog
+<h1 align="center">GeekBlog</h1>
 
 黑白灰紧凑卡片风格的 Halo 博客主题。**轻量简洁、没有复杂配置**：装上就能用，设置全是开关和填空，不填不显示；内置封面生成工具，写文章顺手出封面。
 
