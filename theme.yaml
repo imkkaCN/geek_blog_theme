@@ -8,13 +8,13 @@ spec:
     name: imkkaCN
     website: https://imkka.cn
   description: 黑白灰紧凑卡片风格的 Halo 博客主题：菜单图标与丝滑子菜单、文章目录、深浅双模式、移动端抽屉、丰富主题设置。
-  logo: https://raw.githubusercontent.com/imkkaCN/geek_blog_theme/main/templates/assets/logo/logo.svg
+  logo: https://blog.imkka.cn/themes/geek-blog/assets/logo/logo.png
   homepage: https://blog.imkka.cn
   repo: https://github.com/imkkaCN/geek_blog_theme
   issues: https://github.com/imkkaCN/geek_blog_theme/issues
   settingName: geek-blog-setting
   configMapName: geek-blog-config
-  version: 1.2.17
+  version: 1.2.19
   requires: ">=2.26.0"
   license:
     - name: "MIT"

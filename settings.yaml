@@ -13,7 +13,7 @@ spec:
       children:
       - $el: img
         attrs:
-          src: /themes/geek-blog/assets/logo/logo.svg
+          src: https://blog.imkka.cn/themes/geek-blog/assets/logo/logo.png
           alt: GeekBlog
           style: width:48px;height:48px;border-radius:12px;
       - $el: div
@@ -92,6 +92,24 @@ spec:
       label: 菜单图标
       help: 优先使用菜单项后台配置的图标，未配置时按名称自动匹配
       value: true
+    - $el: div
+      attrs:
+        style: margin:2px 0 10px;
+      children:
+      - $el: a
+        attrs:
+          href: https://icon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标库 icon.imkka.cn ↗
+      - $el: a
+        attrs:
+          href: https://favicon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标提取 favicon.imkka.cn ↗
     - $formkit: switch
       name: show_search
       label: 搜索按钮
@@ -226,7 +244,7 @@ spec:
       value: true
     - $formkit: switch
       name: sidebar
-      label: 右侧边栏（作者 / 分类 / 标签）
+      label: 右侧边栏（分类 / 标签）
       value: true
   - group: post
     label: 文章
@@ -274,6 +292,31 @@ spec:
       name: show_footer
       label: 页脚显示社交图标
       value: true
+    - $el: div
+      attrs:
+        style: margin:2px 0 10px;
+      children:
+      - $el: a
+        attrs:
+          href: https://qr.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 二维码工具 qr.imkka.cn ↗
+      - $el: a
+        attrs:
+          href: https://icon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标库 icon.imkka.cn ↗
+      - $el: a
+        attrs:
+          href: https://favicon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标提取 favicon.imkka.cn ↗
     - $formkit: repeater
       name: items
       label: 社交链接列表
@@ -393,6 +436,24 @@ spec:
   - group: links
     label: 友链
     formSchema:
+    - $el: div
+      attrs:
+        style: margin:2px 0 10px;
+      children:
+      - $el: a
+        attrs:
+          href: https://favicon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标提取 favicon.imkka.cn ↗
+      - $el: a
+        attrs:
+          href: https://icon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标库 icon.imkka.cn ↗
     - $formkit: text
       name: apply_email
       label: 友链申请邮箱（留空不显示）
@@ -460,6 +521,24 @@ spec:
       name: show_projects
       label: 显示项目卡片
       value: true
+    - $el: div
+      attrs:
+        style: margin:2px 0 10px;
+      children:
+      - $el: a
+        attrs:
+          href: https://icon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标库 icon.imkka.cn ↗
+      - $el: a
+        attrs:
+          href: https://favicon.imkka.cn
+          target: _blank
+          rel: noopener
+          style: 'display:inline-flex;align-items:center;gap:6px;padding:6px 12px;margin:0 8px 8px 0;border-radius:8px;border:1px solid #d4d4d8;color:#171717;font-size:13px;font-weight:600;text-decoration:none;'
+        children: 图标提取 favicon.imkka.cn ↗
     - $formkit: repeater
       name: projects
       label: 项目列表
