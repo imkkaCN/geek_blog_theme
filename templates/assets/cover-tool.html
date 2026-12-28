@@ -25,6 +25,10 @@ canvas{width:100%;border-radius:12px;border:1px solid #262626;display:block}
 #hint{font-size:12px;margin-top:6px;color:#f0b429;display:none;line-height:1.5}
 body.sample .wrap{padding:0;max-width:none}body.sample h1,body.sample p,body.sample .card{display:none}
 body.sample .grid{grid-template-columns:1fr;gap:0}body.sample canvas{border:0;border-radius:0;width:1200px;height:630px}
+#drop{border:1.5px dashed #444;border-radius:12px;padding:18px;text-align:center;cursor:pointer;color:#a3a3a3;font-size:13px;transition:.15s}
+#drop:hover,#drop.over{border-color:#fff;color:#fff;background:#1c1c1c}.drop-ic{font-size:20px;margin-bottom:4px}
+#drop small{display:block;margin-top:3px;color:#737373}
+#cropBox{margin-top:10px}#cropCv{width:280px;height:280px;margin:0 auto;cursor:move;touch-action:none}
 </style></head><body><div class="wrap">
 <h1>文章封面生成</h1><p>大字平分在图标两侧（2 / 4 / 6 字），1200×630。未登录只能下载 PNG；登录博客后台后可直接上传到附件（走博客附件存储）。</p>
 <div class="grid"><div class="card">
@@ -32,7 +36,12 @@ body.sample .grid{grid-template-columns:1fr;gap:0}body.sample canvas{border:0;bo
 <div id="hint"></div>
 <label>副标题（可选）</label><input id="sub" value="">
 <label>图标链接</label><input id="iconUrl" placeholder="https://…/icon.png">
-<label>或上传图标</label><input id="iconFile" type="file" accept="image/*">
+<label>或上传图标</label>
+<div id="drop" tabindex="0"><div class="drop-ic">⬆</div><div>点击或拖拽上传图标</div><small>上传后可方形裁剪</small></div>
+<input id="iconFile" type="file" accept="image/*" hidden>
+<div id="cropBox" hidden><canvas id="cropCv" width="280" height="280"></canvas>
+<label>缩放</label><input id="cropZoom" type="range" min="100" max="300" value="100">
+<div class="row"><button id="cropOk" class="act">确认裁剪</button><button id="cropCancel" class="act ghost">取消</button></div></div>
 <label>图标板形状</label>
 <div class="seg" id="shapeSeg">
 <button data-v="rounded" class="on">圆角</button><button data-v="circle">圆形</button><button data-v="square">方形</button>
@@ -51,7 +60,7 @@ body.sample .grid{grid-template-columns:1fr;gap:0}body.sample canvas{border:0;bo
 <div id="msg"></div>
 </div><div><canvas id="cv" width="1200" height="630"></canvas></div></div></div>
 <script>
-const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let icon=null,shape='rounded';
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');let icon=null,shape='rounded',canUpload=false;
 const $=id=>document.getElementById(id);
 const presets=[
  {name:'蓝',bg1:'#4da3ff',bg2:'#1f6fe0'},
@@ -89,7 +98,7 @@ function draw(){
  const hint=$('hint'),ok=validText();
  hint.style.display=ok?'none':'block';
  if(!ok)hint.textContent='标题需为 2 / 4 / 6 字平分图标两侧，当前 '+text.length+' 字，请改成偶数字。';
- $('dl').disabled=!ok;$('up').disabled=!ok;
+ $('dl').disabled=!ok;$('up').disabled=!ok||!canUpload;
  const tile=248,tx=600-tile/2,ty=315-tile/2-14;
  if(ok){
   const half=text.length/2,left=text.slice(0,half),right=text.slice(half);
@@ -148,7 +157,29 @@ function msg(h){$('msg').innerHTML=h}
 $('shapeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{
  shape=b.dataset.v;$('shapeSeg').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));draw()});
 $('iconUrl').addEventListener('change',e=>{if(e.target.value)loadIcon(e.target.value)});
-$('iconFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)loadIcon(URL.createObjectURL(f))});
+let cropImg=null,crop={x:0,y:0,z:1};
+function openCrop(file){const im=new Image();im.onload=()=>{cropImg=im;crop={x:0,y:0,z:1};$('cropZoom').value=100;$('cropBox').hidden=false;drawCrop()};im.src=URL.createObjectURL(file)}
+function drawCrop(){const c=$('cropCv'),x=c.getContext('2d');x.fillStyle='#111';x.fillRect(0,0,280,280);
+ if(!cropImg)return;const base=Math.max(280/cropImg.width,280/cropImg.height)*crop.z;
+ const w=cropImg.width*base,h=cropImg.height*base;
+ crop.x=Math.min(0,Math.max(280-w,crop.x));crop.y=Math.min(0,Math.max(280-h,crop.y));
+ x.drawImage(cropImg,crop.x,crop.y,w,h);
+ x.strokeStyle='rgba(255,255,255,.5)';x.strokeRect(.5,.5,279,279)}
+$('drop').onclick=()=>$('iconFile').click();
+$('drop').ondragover=e=>{e.preventDefault();$('drop').classList.add('over')};
+$('drop').ondragleave=()=>$('drop').classList.remove('over');
+$('drop').ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');const f=e.dataTransfer.files[0];if(f)openCrop(f)};
+$('iconFile').addEventListener('change',e=>{const f=e.target.files[0];if(f)openCrop(f);e.target.value=''});
+$('cropZoom').addEventListener('input',e=>{crop.z=e.target.value/100;drawCrop()});
+let drag=null;const cc=$('cropCv');
+cc.addEventListener('pointerdown',e=>{drag={x:e.clientX-crop.x,y:e.clientY-crop.y};cc.setPointerCapture(e.pointerId)});
+cc.addEventListener('pointermove',e=>{if(drag){crop.x=e.clientX-drag.x;crop.y=e.clientY-drag.y;drawCrop()}});
+cc.addEventListener('pointerup',()=>drag=null);
+$('cropCancel').onclick=()=>{$('cropBox').hidden=true};
+$('cropOk').onclick=()=>{const out=document.createElement('canvas');out.width=out.height=512;
+ const x=out.getContext('2d');const base=Math.max(280/cropImg.width,280/cropImg.height)*crop.z;
+ x.drawImage(cropImg,-crop.x/base,-crop.y/base,280/base,280/base,0,0,512,512);
+ icon=out;$('cropBox').hidden=true;draw()};
 // sample / preset mode via query: ?sample=1&text=文件传输&shape=circle&bg1=..&bg2=..&icon=..
 const q=new URLSearchParams(location.search);
 if(q.get('sample'))document.body.classList.add('sample');
@@ -163,11 +194,22 @@ if(document.fonts&&document.fonts.load)document.fonts.load('900 100px "Noto Sans
 function blob(){return new Promise(r=>cv.toBlob(r,'image/png'))}
 $('dl').onclick=async()=>{if(!validText())return;const a=document.createElement('a');
  a.href=URL.createObjectURL(await blob());a.download='cover-'+Date.now()+'.png';a.click()};
-$('up').onclick=async e=>{if(!validText())return;e.target.disabled=true;msg('上传中…');
+(async()=>{try{const r=await fetch('/apis/api.console.halo.run/v1alpha1/users/-/permissions',{credentials:'same-origin'});
+ const j=await r.json();const roles=j.roles||[],perms=j.permissions||[];
+ canUpload=roles.includes('super-role')||perms.includes('system:attachments:manage')||perms.includes('*');
+ if(!canUpload){$('up').disabled=true;$('up').textContent='上传需管理员登录';
+  msg(roles.length?'当前账号非管理员，不能上传到附件库，可下载 PNG。':'未登录：可下载 PNG；管理员登录博客后可直接上传。')}
+ }catch(e){}})();
+function xsrf(){const m=document.cookie.match(/XSRF-TOKEN=([^;]+)/);return m?decodeURIComponent(m[1]):''}
+async function policyName(){try{const r=await fetch('/apis/storage.halo.run/v1alpha1/policies',{credentials:'same-origin',headers:{Accept:'application/json'}});
+ if(r.ok){const j=await r.json();const items=j.items||j;if(items&&items[0])return items[0].metadata.name}}catch(e){}
+ return 'default-policy'}
+$('up').onclick=async e=>{if(!validText()||!canUpload)return;e.target.disabled=true;msg('上传中…');
  try{const fd=new FormData();fd.append('file',await blob(),'cover-'+Date.now()+'.png');
- let r=await fetch('/apis/api.console.halo.run/v1alpha1/attachments/upload',{method:'POST',body:fd});
- if(!r.ok)throw new Error('HTTP '+r.status+'（未登录只能下载；请先登录博客后台再上传）');
+ fd.append('policyName',await policyName());
+ let r=await fetch('/apis/api.console.halo.run/v1alpha1/attachments/upload',{method:'POST',body:fd,credentials:'same-origin',headers:{'X-XSRF-TOKEN':xsrf()}});
+ if(!r.ok){const t=await r.text();throw new Error('HTTP '+r.status+' '+t.slice(0,160))}
  const j=await r.json();const url=(j.status&&j.status.permalink)||j.permalink||'';
  msg('已上传到附件库：<a href="'+url+'" target="_blank">'+url+'</a><br>在文章编辑里选它作封面即可。');
- }catch(err){msg('上传失败：'+err.message)}e.target.disabled=!validText()};
+ }catch(err){msg('上传失败：'+err.message)}e.target.disabled=!validText()||!canUpload};
 </script></body></html>

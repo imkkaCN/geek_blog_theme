@@ -994,3 +994,11 @@ search-modal{position:relative;z-index:200}
 .drawer-item:has(>.drawer-row>a.active)>.drawer-row .drawer-toggle,
 .drawer-item:has(.drawer-sub a.active)>.drawer-row .drawer-toggle{
   background:transparent;color:var(--text);border-radius:var(--radius)}
+/* prose readability: editor inline colors must not render black on dark */
+.prose{color:var(--text)}
+.prose table,.prose th,.prose td,.prose blockquote,.prose pre,.prose pre code,.prose code{color:var(--text)!important}
+.prose th{background:var(--surface2)!important}
+.prose td{background:transparent}
+.prose pre{background:var(--surface)!important}
+.prose code{background:var(--code-bg)}
+.prose pre code{background:none!important}
