@@ -13,7 +13,7 @@ spec:
       children:
       - $el: img
         attrs:
-          src: https://blog.imkka.cn/themes/geek-blog/assets/logo/logo.png
+          src: /themes/geek-blog/assets/logo/logo.png
           alt: GeekBlog
           style: width:48px;height:48px;border-radius:12px;
       - $el: div
@@ -72,6 +72,25 @@ spec:
       name: card_animation
       label: 卡片入场动画
       value: true
+    - $el: h3
+      attrs:
+        style: margin:18px 0 4px;font-size:14px;font-weight:700;
+      children: 访问统计（可选，默认关闭）
+    - $formkit: switch
+      name: analytics_enable
+      label: 启用访问统计脚本
+      help: 默认关闭。开启后还必须填写下方统计脚本地址与 Website ID，三者齐全才会在前台页面加载统计脚本；关闭开关或清空任一项即停止加载。统计服务由站长自行选择与部署（如自托管 Umami），主题不内置任何统计服务、不向作者服务器发送数据。启用后访客浏览器会向所填统计服务发送页面访问数据（通常含访问页面、来源、浏览器/设备信息及 IP），具体收集范围以该统计服务为准，站长应在其站点隐私说明中披露。
+      value: false
+    - $formkit: text
+      name: analytics_script_url
+      label: 统计脚本地址（留空不加载）
+      help: 如 https://stats.example.com/script.js（Umami 脚本地址）。留空不加载任何统计脚本。
+      value: ''
+    - $formkit: text
+      name: analytics_website_id
+      label: 统计 Website ID（留空不加载）
+      help: 统计服务为本站分配的 Website ID；留空不加载任何统计脚本。
+      value: ''
   - group: header
     label: 顶栏与登录
     formSchema:

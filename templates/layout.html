@@ -43,7 +43,9 @@
     <th:block th:if="${head != null}">
       <th:block th:replace="${head}" />
     </th:block>
-  <script defer src="https://stats.imkka.cn/script.js" data-website-id="b7c35fa6-459d-4325-83bb-fa5537d9fbe7"></script>
+  <script defer th:if="${theme.config.features?.analytics_enable == true and not #strings.isEmpty(theme.config.features?.analytics_script_url) and not #strings.isEmpty(theme.config.features?.analytics_website_id)}"
+          th:src="${theme.config.features.analytics_script_url}"
+          th:attr="data-website-id=${theme.config.features.analytics_website_id}"></script>
 </head>
   <body>
     <div class="reading-progress" data-reading-progress
