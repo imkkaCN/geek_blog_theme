@@ -6,9 +6,9 @@
 
 ![Halo >= 2.26.0](https://img.shields.io/badge/Halo-%3E%3D2.26.0-171717?style=flat-square)
 ![License MIT](https://img.shields.io/badge/License-MIT-52525b?style=flat-square)
-![Version 1.2.8](https://img.shields.io/badge/Version-1.2.8-171717?style=flat-square)
+![Version 1.2.20](https://img.shields.io/badge/Version-1.2.20-171717?style=flat-square)
 
-[🌐 预览站点](https://blog.imkka.cn) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/imkkaCN/geek_blog_theme/issues)
+[🌐 预览站点](https://blog.imkka.cn) · [🛒 Halo 应用市场](https://www.halo.run/store/apps/app-k9i81qmj) · [更新日志](CHANGELOG.md) · [反馈问题](https://github.com/imkkaCN/geek_blog_theme/issues)
 
 ---
 
@@ -59,7 +59,7 @@
 
 > ⚠️ **不要启用 Shiki 代码高亮插件**：它会模糊非聚焦代码行导致代码不可读。主题已自带代码高亮、语言标签与复制按钮，无需额外插件。
 
-1. 在 Halo Console「外观 → 主题 → 安装主题」上传主题压缩包并启用。
+1. 在 [Halo 应用市场](https://www.halo.run/store/apps/app-k9i81qmj) 安装，或在 Halo Console「外观 → 主题 → 安装主题」上传主题压缩包并启用。
 2. 到「主题 → GeekBlog → 设置」按需填写；站点 Logo、站名、菜单用 Halo 系统设置与后台菜单。
 3. 朋友圈 / 关于我：新建独立页面，自定义模板分别选择「朋友圈」「关于我」。
 
@@ -79,7 +79,7 @@
 
 ## 🔒 隐私说明
 
-默认不向第三方发请求：状态接口、一言接口、GitHub 贡献日历都是可选配置，留空即不请求；设置页有作者配套工具站的推荐链接，仅点击时跳转。填了 GitHub 用户名后，访客浏览器会向第三方接口 `github-contributions-api.jogruber.de` 请求该账号公开贡献数据（会带访客 IP、UA、Referer，不带站点账号与 Cookie），失败时该区块自动隐藏。
+默认不向第三方发请求：访问统计、状态接口、一言接口、GitHub 贡献日历都是可选配置，默认关闭/留空即不请求。访问统计默认关闭，主题不内置任何统计服务、不向作者服务器发送数据；站长在「功能 → 访问统计」开启并填写自选统计服务（如自托管 Umami）的脚本地址与 Website ID 后，前台页面才会加载该脚本，访客浏览器会向所填统计服务发送页面访问数据（通常含访问页面、来源、浏览器/设备信息及 IP，具体以该服务为准）；关闭开关或清空脚本地址/Website ID 即停止加载，站长启用时应在自己站点隐私说明中披露。封面生成工具字体为主题包内自托管资源，不请求 Google Fonts；设置页有作者配套工具站的推荐链接，仅点击时跳转。填了 GitHub 用户名后，访客浏览器会向第三方接口 `github-contributions-api.jogruber.de` 请求该账号公开贡献数据（会带访客 IP、UA、Referer，不带站点账号与 Cookie），失败时该区块自动隐藏。
 
 ## 🛠️ 开发
 
