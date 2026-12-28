@@ -152,6 +152,23 @@
     });
 
     if (prose) {
+      /* strip pasted inline colors: imported articles carry
+         color:rgba(0,0,0,.85)!important on th/td/blockquote etc., which
+         external CSS cannot override — remove color-ish inline declarations
+         so every element follows the theme (links/tokens keep CSS colors) */
+      var stripProps = ["color", "background", "background-color",
+        "border-color", "border-top-color", "border-right-color",
+        "border-bottom-color", "border-left-color", "outline-color",
+        "-webkit-text-fill-color", "text-decoration-color", "caret-color"];
+      prose.querySelectorAll("*").forEach(function (el) {
+        if (el.style && el.getAttribute("style")) {
+          stripProps.forEach(function (p) { el.style.removeProperty(p); });
+          if (!el.getAttribute("style").trim()) el.removeAttribute("style");
+        }
+        if (el.hasAttribute && el.hasAttribute("color")) el.removeAttribute("color");
+        if (el.hasAttribute && el.hasAttribute("bgcolor")) el.removeAttribute("bgcolor");
+      });
+
       /* word count */
       var wc = document.querySelector("[data-word-count]");
       if (wc) {
@@ -177,6 +194,41 @@
           h.appendChild(a);
         }
       });
+
+      /* theme code highlight (no Shiki plugin): unwrap shiki-code, tokenize */
+      prose.querySelectorAll("shiki-code").forEach(function (el) {
+        var parent = el.parentNode;
+        while (el.firstChild) parent.insertBefore(el.firstChild, el);
+        parent.removeChild(el);
+      });
+      (function highlight() {
+        function esc(t){return t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+        var kw = "public|private|protected|static|final|class|interface|enum|extends|implements|new|return|if|else|for|while|do|switch|case|break|continue|try|catch|finally|throw|throws|void|int|long|double|float|boolean|char|byte|short|var|let|const|function|async|await|import|from|export|default|package|this|super|null|true|false|undefined|def|print|echo|sudo|apt|systemctl|docker|kubectl|npm|yarn|pnpm|git|curl|wget|ssh|scp|chmod|chown|mkdir|rm|cp|mv|cat|grep|sed|awk|export|source|then|fi|done|in|of|typeof|instanceof";
+        prose.querySelectorAll("pre code").forEach(function (code) {
+          if (code.dataset.gbHl) return; code.dataset.gbHl = "1";
+          var lang = (code.className.match(/language-([\w-]+)/) || [])[1] || "";
+          var text = code.textContent;
+          var hashComment = /^(bash|sh|shell|zsh|yaml|yml|python|py|ini|toml|dockerfile|conf)$/i.test(lang);
+          var re = new RegExp(
+            "(\\/\\*[\\s\\S]*?\\*\\/|\\/\\/[^\\n]*" + (hashComment ? "|#[^\\n]*" : "") + ")" +
+            '|("(?:\\.|[^"\\\\])*"|\'(?:\\.|[^\'\\\\])*\'|`(?:\\.|[^`\\\\])*`)' +
+            "|(@[A-Za-z_]\\w*)" +
+            "|\\b(0x[0-9a-fA-F]+|\\d+(?:\\.\\d+)?)\\b" +
+            "|\\b(" + kw + ")\\b" +
+            "|([A-Za-z_$][\\w$]*)(?=\\s*\\()", "g");
+          var out = "", last = 0, m;
+          while ((m = re.exec(text))) {
+            out += esc(text.slice(last, m.index));
+            var cls = m[1] ? "tok-com" : m[2] ? "tok-str" : m[3] ? "tok-ann" : m[4] ? "tok-num" : m[5] ? "tok-kw" : "tok-fn";
+            out += '<span class="' + cls + '">' + esc(m[0]) + "</span>";
+            last = m.index + m[0].length;
+            if (m[0].length === 0) re.lastIndex++;
+          }
+          out += esc(text.slice(last));
+          code.innerHTML = out;
+          if (lang) code.closest("pre").dataset.lang = lang;
+        });
+      })();
 
       /* code copy */
       if (prose.getAttribute("data-code-copy") !== "false") {
@@ -388,7 +440,6 @@
     });
 
 
-    /* shiki fix lives in noblur() below (outside init) */
 
     /* footer menu: more expand */
     document.querySelectorAll("[data-foot-more]").forEach(function (btn) {
@@ -413,49 +464,5 @@
         .forEach(function (el) { el.classList.add("reveal"); io.observe(el); });
     }
   }
-  /* Shiki (Lit) shadow DOM focus-blur: .has-focused .line:not(.focused)
-     {filter:blur(.095rem);opacity:.7}. Theme CSS cannot reach shadow DOM.
-     Lit's first render can wipe a <style> appended before upgrade/render,
-     so keep re-ensuring: adoptedStyleSheets + <style>, watched by
-     MutationObserver and a 60s interval scan. */
-  function noblur() {
-    var CSS = ".has-focused .line:not(.focused){filter:none!important;opacity:1!important;transition:none!important}" +
-              ".line{filter:none!important;opacity:1!important}";
-    var sheet = null;
-    try { sheet = new CSSStyleSheet(); sheet.replaceSync(CSS); } catch (e) {}
-    function ensure(el) {
-      var sr = el.shadowRoot;
-      if (!sr) return;
-      if (sheet && sr.adoptedStyleSheets && sr.adoptedStyleSheets.indexOf(sheet) === -1) {
-        try { sr.adoptedStyleSheets = sr.adoptedStyleSheets.concat(sheet); } catch (e) {}
-      }
-      if (!sr.querySelector("#geekblog-noblur")) {
-        var st = document.createElement("style");
-        st.id = "geekblog-noblur";
-        st.textContent = CSS;
-        sr.appendChild(st);
-      }
-      if (!el.__gbWatch && "MutationObserver" in window) {
-        el.__gbWatch = true;
-        new MutationObserver(function () { ensure(el); })
-          .observe(sr, { childList: true });
-      }
-    }
-    function scan() {
-      document.querySelectorAll("shiki-code").forEach(ensure);
-    }
-    scan();
-    if (window.customElements && customElements.whenDefined) {
-      customElements.whenDefined("shiki-code").then(function () {
-        scan(); setTimeout(scan, 300); setTimeout(scan, 1000);
-      });
-    }
-    var n = 0;
-    var iv = setInterval(function () {
-      scan();
-      if (++n > 120) clearInterval(iv); /* 60s */
-    }, 500);
-  }
-  try { noblur(); } catch (e) {}
   init();
 })();

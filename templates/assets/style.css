@@ -994,11 +994,38 @@ search-modal{position:relative;z-index:200}
 .drawer-item:has(>.drawer-row>a.active)>.drawer-row .drawer-toggle,
 .drawer-item:has(.drawer-sub a.active)>.drawer-row .drawer-toggle{
   background:transparent;color:var(--text);border-radius:var(--radius)}
-/* prose readability: editor inline colors must not render black on dark */
+/* prose readability: editor inline colors must not render black on dark.
+   Pasted/imported articles carry inline color:rgba(0,0,0,.85) (tables even
+   with !important, which CSS cannot beat — main.js strips those inline
+   color/background/border-color declarations). This layer forces every
+   descendant to follow the theme; links and code tokens keep their colors. */
 .prose{color:var(--text)}
-.prose table,.prose th,.prose td,.prose blockquote,.prose pre,.prose pre code,.prose code{color:var(--text)!important}
+.prose *:not(a):not(.heading-anchor):not(.code-copy):not([class^="tok-"]):not([class*=" tok-"]){
+  color:var(--text)!important;-webkit-text-fill-color:var(--text)!important}
+.prose a{color:var(--accent)!important}
+.prose a *{color:inherit!important;-webkit-text-fill-color:inherit!important}
+.prose blockquote,.prose blockquote *{color:var(--muted)!important;
+  -webkit-text-fill-color:var(--muted)!important;background:transparent!important}
+.prose blockquote a,.prose blockquote a *{color:var(--accent)!important}
+.prose table,.prose thead,.prose tbody,.prose tr{background:transparent!important}
 .prose th{background:var(--surface2)!important}
-.prose td{background:transparent}
+.prose td{background:transparent!important}
+.prose th,.prose td,.prose table{border-color:var(--border)!important}
 .prose pre{background:var(--surface)!important}
-.prose code{background:var(--code-bg)}
+.prose code{background:var(--code-bg)!important}
 .prose pre code{background:none!important}
+
+/* theme code highlight: clear, copyable, no plugin blur */
+.prose pre{position:relative;filter:none!important;opacity:1!important}
+.prose pre code{filter:none!important;opacity:1!important;user-select:text}
+.prose pre[data-lang]::before{content:attr(data-lang);position:absolute;top:10px;left:14px;
+  font-size:11px;letter-spacing:.04em;text-transform:uppercase;color:var(--faint);
+  font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.prose pre[data-lang]{padding-top:36px}
+.tok-kw{color:#c792ea}.tok-str{color:#98c379}.tok-num{color:#d19a66}
+.tok-com{color:#7f848e;font-style:italic}.tok-ann{color:#e5c07b}.tok-fn{color:#61afef}
+[data-theme="light"] .tok-kw{color:#7c3aed}[data-theme="light"] .tok-str{color:#15803d}
+[data-theme="light"] .tok-num{color:#b45309}[data-theme="light"] .tok-com{color:#6b7280}
+[data-theme="light"] .tok-ann{color:#a16207}[data-theme="light"] .tok-fn{color:#2563eb}
+.code-copy{opacity:1}
+@media(hover:hover){.code-copy{opacity:0}.code-wrap:hover .code-copy,.code-copy:focus-visible{opacity:1}}
