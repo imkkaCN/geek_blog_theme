@@ -265,6 +265,15 @@ spec:
       name: sidebar
       label: 右侧边栏（分类 / 标签）
       value: true
+    - $formkit: switch
+      name: sidebar_tags
+      label: 侧边栏标签云
+      value: true
+    - $formkit: number
+      name: tags_limit
+      label: 侧边栏标签显示数量
+      help: 首页侧边栏标签云最多显示几个标签，超出点「全部标签」跳标签页。
+      value: 12
   - group: post
     label: 文章
     formSchema:
@@ -300,6 +309,36 @@ spec:
       name: comments
       label: 评论区
       value: true
+    - $el: h3
+      attrs:
+        style: margin:18px 0 4px;font-size:14px;font-weight:700;
+      children: 图片与文末
+    - $formkit: switch
+      name: image_lightbox
+      label: 正文图片灯箱（点击放大）
+      value: true
+    - $formkit: switch
+      name: image_caption
+      label: 正文图片图注（取图片 alt / title）
+      value: true
+    - $formkit: switch
+      name: related_posts
+      label: 文末相关文章（同分类）
+      value: true
+    - $formkit: switch
+      name: show_updated
+      label: 显示文章更新时间
+      help: 文章更新日期与发布日期不同时，在元信息显示「更新于」。
+      value: true
+    - $formkit: switch
+      name: copyright_enable
+      label: 文末版权声明块
+      value: true
+    - $formkit: textarea
+      name: copyright_text
+      label: 版权声明文案（留空用默认）
+      help: 留空自动生成「本文由作者原创，首发于站名。转载请注明出处并保留原文链接」并附原文链接。
+      value: ''
   - group: social
     label: 社交链接
     formSchema:

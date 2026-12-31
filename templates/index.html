@@ -108,6 +108,16 @@
             <span th:text="${cat.spec.displayName}"></span><b th:text="${cat.postCount}"></b>
           </a>
         </section>
+        <section class="side-card" th:if="${theme.config.home?.sidebar_tags != false}"
+                 th:with="allTags=${tagFinder.listAll()}, tagLimit=${theme.config.home?.tags_limit ?: 12}">
+          <h3>标签</h3>
+          <div class="tag-cloud" th:if="${not #lists.isEmpty(allTags)}">
+            <a th:each="tag, tagStat : ${allTags}" th:if="${tagStat.index < tagLimit}"
+               th:href="@{${tag.status.permalink}}"><span th:text="${tag.spec.displayName}"></span><b th:text="${tag.postCount}"></b></a>
+            <a th:href="@{/tags}"><span>全部标签 →</span></a>
+          </div>
+          <p class="side-empty" th:if="${#lists.isEmpty(allTags)}">暂无标签</p>
+        </section>
         <section class="side-card">
           <h3>快速入口</h3>
           <a class="side-row" th:href="@{/archives}"><span>归档</span></a>
@@ -115,6 +125,7 @@
           <a class="side-row" th:href="@{/moments}"><span>瞬间</span></a>
           <a class="side-row" th:href="@{/friends}"><span>朋友圈</span></a>
           <a class="side-row" th:href="@{/links}"><span>友链</span></a>
+          <a class="side-row" th:href="@{/rss.xml}"><span>RSS 订阅</span></a>
         </section>
       </aside>
     </div>
