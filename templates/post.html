@@ -22,6 +22,8 @@
           </a>
           <time th:if="${post.spec.publishTime != null}" th:attr="datetime=${post.spec.publishTime}"
                 th:text="${#dates.format(post.spec.publishTime, 'yyyy-MM-dd HH:mm')}"></time>
+          <span class="updated" th:if="${theme.config.post?.show_updated != false and post.spec.publishTime != null and post.status.lastModifyTime != null and #dates.format(post.status.lastModifyTime, 'yyyy-MM-dd') != #dates.format(post.spec.publishTime, 'yyyy-MM-dd')}"
+                th:text="${'更新于 ' + #dates.format(post.status.lastModifyTime, 'yyyy-MM-dd')}"></span>
           <span th:text="${'阅读 ' + post.stats.visit}"></span>
           <span th:text="${'评论 ' + post.stats.comment}"></span>
           <span data-word-count th:if="${theme.config.post?.word_count != false}"></span>
@@ -32,11 +34,25 @@
         </div>
         <div class="prose" data-prose
              th:attr="data-code-copy=${theme.config.post?.code_copy != false},
-                      data-heading-anchor=${theme.config.post?.heading_anchor != false}"
+                      data-heading-anchor=${theme.config.post?.heading_anchor != false},
+                      data-image-lightbox=${theme.config.post?.image_lightbox != false},
+                      data-image-caption=${theme.config.post?.image_caption != false}"
              th:utext="${post.content.content}"></div>
         <div class="article-tags" th:if="${not #lists.isEmpty(post.tags)}">
           <a class="tag" th:each="tag : ${post.tags}" th:href="@{${tag.status.permalink}}"
              th:text="${'# ' + tag.spec.displayName}"></a>
+        </div>
+        <div class="copyright-box" th:if="${theme.config.post?.copyright_enable != false}"
+             th:with="siteBase=${#strings.endsWith(site.url ?: '', '/') ? #strings.substring(site.url, 0, #strings.length(site.url) - 1) : (site.url ?: '')},
+                      postUrl=${#strings.startsWith(post.status.permalink, 'http') ? post.status.permalink : siteBase + post.status.permalink}">
+          <b>版权声明</b><br />
+          <span th:if="${not #strings.isEmpty(theme.config.post?.copyright_text)}"
+                th:text="${theme.config.post.copyright_text}"></span>
+          <th:block th:if="${#strings.isEmpty(theme.config.post?.copyright_text)}">
+            本文由 <b th:text="${post.owner != null ? post.owner.displayName : site.title}"></b> 原创，首发于
+            <span th:text="${site.title}"></span>。转载请注明出处并保留原文链接：
+            <a th:href="${postUrl}" th:text="${postUrl}"></a>
+          </th:block>
         </div>
         <div class="author-card" th:if="${theme.config.post?.author_card != false and post.owner != null}">
           <img th:if="${not #strings.isEmpty(post.owner.avatar)}" th:src="${post.owner.avatar}" th:alt="${post.owner.displayName}" />
@@ -49,6 +65,30 @@
                th:text="${site.subtitle}"></p>
           </div>
         </div>
+        <th:block th:if="${theme.config.post?.related_posts != false and not #lists.isEmpty(post.categories)}"
+                  th:with="relatedPosts=${postFinder.list({categoryName: post.categories[0].metadata.name, page: 1, size: 4, sort: {'spec.publishTime,desc'}})}">
+          <section class="related" th:if="${#lists.size(relatedPosts.items) > 1}">
+            <div class="related-head"><h2>相关文章</h2></div>
+            <div class="related-grid">
+              <a class="related-card" th:each="rel : ${relatedPosts.items}"
+                 th:classappend="${rel.metadata.name == post.metadata.name ? 'is-self' : ''}"
+                 th:href="@{${rel.status.permalink}}">
+                <img th:if="${not #strings.isEmpty(rel.spec.cover)}" th:src="${rel.spec.cover}"
+                     th:alt="${rel.spec.title}" loading="lazy" />
+                <img class="related-cover-fallback" th:if="${#strings.isEmpty(rel.spec.cover)}"
+                     th:src="@{/assets/logo/logo.png}" th:alt="${rel.spec.title}" loading="lazy" />
+                <div class="related-body">
+                  <h3 th:text="${rel.spec.title}"></h3>
+                  <div class="related-meta">
+                    <time th:if="${rel.spec.publishTime != null}"
+                          th:text="${#dates.format(rel.spec.publishTime, 'yyyy-MM-dd')}"></time>
+                    <span th:text="${'阅读 ' + rel.stats.visit}"></span>
+                  </div>
+                </div>
+              </a>
+            </div>
+          </section>
+        </th:block>
         <th:block th:if="${theme.config.post?.cursor_nav != false}"
                   th:with="cursor = ${postFinder.cursor(post.metadata.name)}">
           <nav class="cursor-nav" th:if="${cursor.hasPrevious() or cursor.hasNext()}">
